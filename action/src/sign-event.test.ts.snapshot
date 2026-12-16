@@ -1,0 +1,129 @@
+exports[`the sign action's event's table of wrong cases 1`] = `
+{
+  "case": "a-dispatch-of-a-repository-of-another-visibility",
+  "answer": {
+    "ok": false,
+    "words": "the event's repository.visibility is not public, private or internal: \\"secret\\""
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 10`] = `
+{
+  "case": "a-run-whose-pull-request-has-no-base",
+  "answer": {
+    "ok": false,
+    "words": "the workflow run's first pull request names no base branch"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 11`] = `
+{
+  "case": "a-workflow-run-event-with-no-run",
+  "answer": {
+    "ok": false,
+    "words": "the workflow_run event names no workflow run"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 12`] = `
+{
+  "case": "an-event-file-not-json",
+  "answer": {
+    "ok": false,
+    "words": "the run's event file is not JSON: Expected property name or '}' in JSON at position 18 (line 1 column 19)"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 13`] = `
+{
+  "case": "no-event-file",
+  "answer": {
+    "ok": false,
+    "words": "the run's event file, which GITHUB_EVENT_PATH names, is not there"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 2`] = `
+{
+  "case": "a-dispatch-of-a-repository-of-no-visibility",
+  "answer": {
+    "ok": false,
+    "words": "the event's repository.visibility is not public, private or internal: missing"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 3`] = `
+{
+  "case": "a-dispatch-with-no-branch",
+  "answer": {
+    "ok": false,
+    "words": "the dispatch names no branch: its input branch is empty"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 4`] = `
+{
+  "case": "a-dispatch-with-no-claim",
+  "answer": {
+    "ok": false,
+    "words": "the dispatch names no claim: its input claim is empty"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 5`] = `
+{
+  "case": "a-pull-request",
+  "answer": {
+    "ok": false,
+    "words": "the sign action runs in a workflow_dispatch or a workflow_run, and this run's event is pull_request"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 6`] = `
+{
+  "case": "a-push",
+  "answer": {
+    "ok": false,
+    "words": "the sign action runs in a workflow_dispatch or a workflow_run, and this run's event is push"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 7`] = `
+{
+  "case": "a-run-whose-base-is-a-flag",
+  "answer": {
+    "ok": false,
+    "words": "the workflow run's first pull request's base is not one word: it holds whitespace or a control character, or begins with -: \\"-main\\""
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 8`] = `
+{
+  "case": "a-run-whose-head-is-short",
+  "answer": {
+    "ok": false,
+    "words": "the workflow run's head_sha is not a commit: \\"4f2c9e1\\""
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 9`] = `
+{
+  "case": "a-run-whose-id-is-text",
+  "answer": {
+    "ok": false,
+    "words": "the workflow run's id is not a run's id: \\"41\\""
+  }
+}
+`;

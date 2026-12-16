@@ -1,0 +1,133 @@
+# pool-setup Specification
+
+## Purpose
+The setup that a claimed run's pool names for its machines: how the checks action reads it from sluice, which setups it knows, how it installs proto from the release it pins, and how the setup reaches every later step of the job, with no Nix and no cache.
+
+## Requirements
+
+### Requirement: The checks action reads the pool's setup from sluice
+
+Before the run, the checks action SHALL run `sluice job setup --branch
+<branch> --json`, with `--claim <claim>` for a dispatch, in its clone,
+and install each setup that its answer names in their order
+(`a-pool-names-the-setup-of-its-machines@51b44af9a58d`). It SHALL read
+no policy file itself.
+
+#### Scenario: A claimed run's pool that names proto
+
+- **WHEN** the dispatch names the claim `pool/github/4` and the branch `main`, and `sluice job setup --claim pool/github/4 --branch main --json` prints `{"pool":"github","setup":["proto"]}`
+- **THEN** the action installs proto before `sluice job run` starts
+
+#### Scenario: A pull request's head
+
+- **WHEN** the event is a pull request onto `main`, and `sluice job setup --branch main --json` prints `{"pool":"github","setup":[]}`
+- **THEN** nothing is downloaded for a setup, and `sluice job run` runs with the job's own environment
+
+### Requirement: A setup that sluice cannot name fails the step
+
+Where `sluice job setup` exits other than 0, or prints no answer of that
+form, the action SHALL fail the step naming the command, its exit code
+and its standard error. It SHALL install no setup and run no `sluice job
+run`.
+
+#### Scenario: A claim of a pool the policy does not name
+
+- **WHEN** `sluice job setup --claim pool/other/4 --branch main --json` exits 1, saying that `main`'s policy names no pool `other` on GitHub
+- **THEN** the step fails naming `sluice job setup`, 1 and those words, and no checks run
+
+### Requirement: A setup the action does not know is refused
+
+The action SHALL know the setup `proto` alone. Where sluice names
+another setup, such as `nix` or `devenv`, the action SHALL fail the step
+naming it and `proto`, before it downloads any setup, and SHALL run no
+`sluice job run`
+(`nix-is-installed-on-a-github-hosted-runner-only-to-build-nix-packages@0d6f717edaec`).
+
+#### Scenario: A pool that names devenv
+
+- **WHEN** `sluice job setup` prints `{"pool":"github","setup":["proto","devenv"]}`
+- **THEN** the step fails naming `devenv` and `proto`, nothing is downloaded for a setup, and no checks run
+
+### Requirement: proto is installed from the release the action pins
+
+For `proto`, the action SHALL download, from `github.com/moonrepo/proto`,
+the archive of the release that `action/setups.json` pins for the
+runner's machine, check its SHA-256 against the pin's, and extract
+`proto` and `proto-shim` into the `bin` folder of a proto home of the
+run's own. A digest that differs, or a download that fails, SHALL fail
+the step naming the archive and both digests or the answer.
+
+#### Scenario: An X64 runner
+
+- **WHEN** `action/setups.json` pins proto `0.63.1`, and the runner is Linux on X64
+- **THEN** the action downloads `https://github.com/moonrepo/proto/releases/download/v0.63.1/proto_cli-x86_64-unknown-linux-gnu.tar.xz`, and extracts proto only once its digest is the pin's
+
+#### Scenario: A macOS runner
+
+- **WHEN** the runner is macOS on ARM64
+- **THEN** the action downloads `proto_cli-aarch64-apple-darwin.tar.xz` of the pinned release
+
+#### Scenario: An archive replaced after the pin
+
+- **WHEN** the downloaded proto archive has a digest other than the pin's
+- **THEN** the step fails naming the archive and both digests, nothing is extracted, and no checks run
+
+### Requirement: The setup's pins name proto's release with its digests
+
+`action/setups.json` SHALL pin proto's release by its version and the
+SHA-256 of its archives for Linux on X64, Linux on ARM64 and macOS on
+ARM64. A file that names any of these wrongly SHALL be refused, naming
+the file and the key, before the first act.
+
+#### Scenario: A proto version that is not a release
+
+- **WHEN** `action/setups.json` names proto's version as `latest`
+- **THEN** the step fails naming `action/setups.json` and proto's version, and nothing is downloaded, written or run
+
+### Requirement: The setup reaches every later step of the job
+
+Once proto is installed and its digest checked, the action SHALL set
+`PROTO_HOME` to the run's proto home for the job, and add that home's
+`shims` and then its `bin` before the job's `PATH`, so `sluice job run`
+and each later step of the job run with the setup. It SHALL add them only
+after the check.
+
+#### Scenario: A repository's own step after the checks
+
+- **WHEN** the pool names proto, the checkout's `.prototools` pins moon, and a step after the checks action runs `moon --version` in `$SLUICE_CHECKOUT`
+- **THEN** it finds `moon` through the run's proto home, as `PROTO_HOME` and `PATH` name it
+
+#### Scenario: A proto archive that failed its check
+
+- **WHEN** the proto archive's digest differs from the pin's
+- **THEN** the job's `PATH` and `PROTO_HOME` are as they were before the step
+
+### Requirement: The action runs no proto install of its own
+
+The action SHALL run no `proto install`, `proto setup` or other proto
+command, and modify no shell profile of the runner's user. sluice's
+equipping of the checkout installs `.prototools`' pins with the run's
+`PROTO_HOME`.
+
+#### Scenario: A checkout that pins tools
+
+- **WHEN** the pool names proto and the checkout's `.prototools` pins moon and rust
+- **THEN** the action runs no `proto` command, and `sluice job run` runs with the run's `PROTO_HOME` and proto's folders on its `PATH`
+
+### Requirement: The action installs no Nix and keeps no cache
+
+The action SHALL install neither Nix nor devenv, and SHALL save nothing
+that a later run restores: no Actions cache, no tool cache and nothing
+outside the run's own folder, which its post step removes
+(`a-pools-runner-holds-the-sandbox-as-the-runs-own-machine@0ca915b0a864`,
+point 4).
+
+#### Scenario: A checkout that holds devenv.nix
+
+- **WHEN** the checkout holds `devenv.nix` and `.prototools`, and the pool names proto
+- **THEN** no `nix` or `devenv` runs or is downloaded
+
+#### Scenario: The next job on the runner
+
+- **WHEN** a job of the checks action ends, whatever its run came to
+- **THEN** its proto home, and every tool installed into it, no longer exist, and no Actions cache entry was saved

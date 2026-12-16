@@ -1,4 +1,5 @@
-_: {
+{ pkgs, ... }:
+{
   settings = {
     # treefmt formats alone: the linters run in tasks of their own, the
     # root's lint among them. A tracked file no formatter claims and no
@@ -19,6 +20,15 @@ _: {
       # Caches.
       ".devenv/**"
       ".moon/cache/**"
+      # npm's own layout, which npm writes and rewrites.
+      "action/package-lock.json"
+      # The snapshots `node --test` writes beside each test, in its own
+      # layout, compared byte for byte.
+      "action/**/*.snapshot"
+      # The tables of wrong cases: each case is an input as a tool would be
+      # handed it, wrong layout among it
+      # (wrong-input-is-one-table-of-cases-for-each-input).
+      "action/src/cases/**"
     ];
 
     formatter = {
@@ -32,6 +42,23 @@ _: {
       };
       # .prototools is TOML under a name with no extension.
       taplo.includes = [ ".prototools" ];
+      # Biome lays out the TypeScript and JSON by the settings biome.json
+      # holds, the ones action:lint lints by, so the two never differ.
+      # Biome reads biome.json from the tree's root, where treefmt runs it,
+      # and leaves out what its `files.includes` leaves out. Biome is the
+      # package devenv.nix puts in the shell.
+      biome = {
+        command = "${pkgs.biome}/bin/biome";
+        options = [
+          "format"
+          "--write"
+          "--no-errors-on-unmatched"
+        ];
+        includes = [
+          "*.ts"
+          "*.json"
+        ];
+      };
     };
   };
 

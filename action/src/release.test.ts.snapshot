@@ -1,0 +1,189 @@
+exports[`the pin's table of wrong cases 1`] = `
+{
+  "case": "a-commit-alone",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"e181483\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 10`] = `
+{
+  "case": "a-pin-that-is-a-number",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: 135"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 11`] = `
+{
+  "case": "a-version-named-as-its-tag",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"v0.135.0\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 12`] = `
+{
+  "case": "a-version-of-two-parts",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"0.135\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 13`] = `
+{
+  "case": "a-version-with-a-leading-zero",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"01.2.3\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 14`] = `
+{
+  "case": "assets-a-list",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's assets is not an object: []"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 15`] = `
+{
+  "case": "no-arm64-linux-archive",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's assets names no SHA-256 of sluice-aarch64-linux.tar.gz"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 16`] = `
+{
+  "case": "no-assets",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's assets is not an object: missing"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 17`] = `
+{
+  "case": "no-macos-archive",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's assets names no SHA-256 of sluice-aarch64-darwin.tar.gz"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 18`] = `
+{
+  "case": "no-sluice",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: missing"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 19`] = `
+{
+  "case": "not-json",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json is not JSON: Expected double-quoted property name in JSON at position 22 (line 2 column 1)"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 2`] = `
+{
+  "case": "a-digest-in-uppercase",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's assets.sluice-aarch64-darwin.tar.gz is not a SHA-256 of 64 lowercase hexadecimal digits: \\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 3`] = `
+{
+  "case": "a-digest-that-is-no-sha-256",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's assets.sluice-aarch64-darwin.tar.gz is not a SHA-256 of 64 lowercase hexadecimal digits: \\"ABC\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 4`] = `
+{
+  "case": "a-fix-build-in-uppercase",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"sluice-E181483\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 5`] = `
+{
+  "case": "a-fix-build-of-41-digits",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"sluice-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 6`] = `
+{
+  "case": "a-fix-build-of-six-digits",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"sluice-e18148\\""
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 7`] = `
+{
+  "case": "a-list",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json is not a JSON object"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 8`] = `
+{
+  "case": "a-pin-of-0.0.0",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json pins no sluice (0.0.0): this tree of the action installs none, so name a commit of the action whose pin names a sluice release or fix build"
+  }
+}
+`;
+
+exports[`the pin's table of wrong cases 9`] = `
+{
+  "case": "a-pin-of-another-form",
+  "answer": {
+    "ok": false,
+    "words": "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"latest\\""
+  }
+}
+`;
