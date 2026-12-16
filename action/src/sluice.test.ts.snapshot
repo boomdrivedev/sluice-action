@@ -3,17 +3,27 @@ exports[`sluice job setup's answer's table of wrong cases 1`] = `
   "case": "a-list",
   "answer": {
     "ok": false,
-    "words": "sluice job setup answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not a JSON object: \\"[\\\\\\"proto\\\\\\"]\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not a JSON object: \\"[\\\\\\"proto\\\\\\"]\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 10`] = `
 {
+  "case": "no-setup",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\"}\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 11`] = `
+{
   "case": "nothing-printed",
   "answer": {
     "ok": false,
-    "words": "sluice job setup answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"\\", and its standard error: \\"\\""
   }
 }
 `;
@@ -33,7 +43,7 @@ exports[`sluice job setup's answer's table of wrong cases 3`] = `
   "case": "a-setup-holding-a-number",
   "answer": {
     "ok": false,
-    "words": "sluice job setup answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[\\\\\\"proto\\\\\\",4]}\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[\\\\\\"proto\\\\\\",4]}\\", and its standard error: \\"\\""
   }
 }
 `;
@@ -43,22 +53,32 @@ exports[`sluice job setup's answer's table of wrong cases 4`] = `
   "case": "a-setup-that-is-a-name",
   "answer": {
     "ok": false,
-    "words": "sluice job setup answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":\\\\\\"proto\\\\\\"}\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":\\\\\\"proto\\\\\\"}\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 5`] = `
 {
-  "case": "an-empty-pool",
+  "case": "an-answer-with-words-on-standard-error",
   "answer": {
     "ok": false,
-    "words": "sluice job setup answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it names no pool: \\"{\\\\\\"pool\\\\\\":\\\\\\"\\\\\\",\\\\\\"setup\\\\\\":[]}\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"\\", and its standard error: \\"sluice job setup: --json writes nothing where the policy is read from a file it cannot parse\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 6`] = `
+{
+  "case": "an-empty-pool",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it names no pool: \\"{\\\\\\"pool\\\\\\":\\\\\\"\\\\\\",\\\\\\"setup\\\\\\":[]}\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 7`] = `
 {
   "case": "an-exit-with-no-words",
   "answer": {
@@ -68,32 +88,22 @@ exports[`sluice job setup's answer's table of wrong cases 6`] = `
 }
 `;
 
-exports[`sluice job setup's answer's table of wrong cases 7`] = `
+exports[`sluice job setup's answer's table of wrong cases 8`] = `
 {
   "case": "lines-for-a-person",
   "answer": {
     "ok": false,
-    "words": "sluice job setup answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"proto\\""
-  }
-}
-`;
-
-exports[`sluice job setup's answer's table of wrong cases 8`] = `
-{
-  "case": "no-pool",
-  "answer": {
-    "ok": false,
-    "words": "sluice job setup answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it names no pool: \\"{\\\\\\"setup\\\\\\":[\\\\\\"proto\\\\\\"]}\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"proto\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 9`] = `
 {
-  "case": "no-setup",
+  "case": "no-pool",
   "answer": {
     "ok": false,
-    "words": "sluice job setup answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\"}\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it names no pool: \\"{\\\\\\"setup\\\\\\":[\\\\\\"proto\\\\\\"]}\\", and its standard error: \\"\\""
   }
 }
 `;

@@ -89,13 +89,14 @@ export interface PoolSetup {
 /**
  * Reads `sluice job setup --json`'s answer: an exit other than 0 is
  * refused naming the command, its exit code and its standard error, and
- * an answer of another form naming what it printed.
+ * an answer of another form naming the command, its exit code, what it
+ * printed and its standard error.
  */
 export function readSetupAnswer(ran: Ran): Checked<PoolSetup> {
   if (ran.code !== 0) return refuse(exited("sluice job setup", ran));
   const refused = (why: string) =>
     refuse<PoolSetup>(
-      `sluice job setup answered no {"pool":"<name>","setup":[...]}: ${why}: ${JSON.stringify(ran.stdout.trim())}`,
+      `sluice job setup exited ${ran.code} and answered no {"pool":"<name>","setup":[...]}: ${why}: ${JSON.stringify(ran.stdout.trim())}, and its standard error: ${JSON.stringify(ran.stderr.trim())}`,
     );
   let parsed: unknown;
   try {

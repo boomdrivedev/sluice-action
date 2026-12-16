@@ -1,0 +1,1 @@
+{"code": 0, "stdout": "", "stderr": "sluice job setup: --json writes nothing where the policy is read from a file it cannot parse\n"}
