@@ -21,6 +21,8 @@ export const stateNames = {
   artifact: "artifact",
   /** Whether `sluice job run` was given --own-machine: `true` or `false`. */
   ownMachine: "own_machine",
+  /** `true` once the pool's setup, proto, is installed in the run's proto home. */
+  proto: "proto",
 } as const;
 
 const prefix = "sluice-action-";
@@ -85,6 +87,8 @@ export interface RunState {
   /** The artifact the report is kept as; undefined where none was named. */
   readonly artifact: string | undefined;
   readonly ownMachine: boolean;
+  /** Whether proto is installed in the run's proto home, for `sluice job run` and `sluice job release`. */
+  readonly proto: boolean;
 }
 
 /** Whether a path is a folder the main step made: one of the action's own, right under $RUNNER_TEMP. */
@@ -116,6 +120,7 @@ export function readRunState(env: Readonly<Record<string, string>>): Checked<Run
     sluice: state(stateNames.sluice),
     artifact: state(stateNames.artifact),
     ownMachine: state(stateNames.ownMachine) === "true",
+    proto: state(stateNames.proto) === "true",
   });
 }
 

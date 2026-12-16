@@ -67,6 +67,7 @@ test("the post step reads back the folder and each fact the main step saved", as
   await saveState(system, stateNames.sluice, join(made.value.bin, "sluice"));
   await saveState(system, stateNames.artifact, "sluice-run-linux-x64");
   await saveState(system, stateNames.ownMachine, "true");
+  await saveState(system, stateNames.proto, "true");
   const read = readRunState({ RUNNER_TEMP: scratch, ...stateOf(await readFile(state, "utf8")) });
   assert.deepEqual(read, {
     ok: true,
@@ -75,15 +76,22 @@ test("the post step reads back the folder and each fact the main step saved", as
       sluice: join(made.value.bin, "sluice"),
       artifact: "sluice-run-linux-x64",
       ownMachine: true,
+      proto: true,
     },
   });
 });
 
-test("a main step that saved only its folder installed no sluice, and passed no --own-machine", () => {
+test("a main step that saved only its folder installed no sluice and no proto, and passed no --own-machine", () => {
   const root = join(scratch, "sluice-action-x");
   assert.deepEqual(readRunState({ RUNNER_TEMP: scratch, STATE_folder: root }), {
     ok: true,
-    value: { folder: layout(root), sluice: undefined, artifact: undefined, ownMachine: false },
+    value: {
+      folder: layout(root),
+      sluice: undefined,
+      artifact: undefined,
+      ownMachine: false,
+      proto: false,
+    },
   });
 });
 

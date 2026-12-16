@@ -217,6 +217,7 @@ test("a dispatch's run on a runner GitHub hosts keeps its report and names its c
     artifact: "sluice-run",
     own_machine: "true",
     sluice,
+    proto: "true",
   });
   assert.equal(system.printed[0], "::add-mask::ghs_ab");
   assert.ok(system.printed.includes("ran cli:build"));
@@ -272,6 +273,7 @@ test("a pull request's head runs on its system, on a self-hosted runner with no 
   );
   assert.equal(saved(system).artifact, "sluice-run-linux-x64");
   assert.equal(saved(system).own_machine, "false");
+  assert.equal(saved(system).proto, undefined);
   const git = system.actsOf("run").filter((each) => each.program === "git");
   assert.deepEqual(git.at(-1)?.args.at(-1), head);
 });

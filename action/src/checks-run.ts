@@ -137,6 +137,7 @@ export async function checksRun(system: System): Promise<number> {
     plain,
   );
   if (!proto.ok) return fail(proto.words);
+  if (proto.value !== undefined) await saveState(system, stateNames.proto, "true");
 
   const runCommand = runArgs(target, folder.out, folder.checkout, own);
   system.print(`sluice ${runCommand.join(" ")}`);

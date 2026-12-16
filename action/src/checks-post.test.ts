@@ -25,8 +25,7 @@ interface Post {
 /** The post step's runner, after a main step that saved its state. */
 function runner(given: Post = {}): FakeSystem {
   const system = new FakeSystem({
-    PATH: "/t/sluice-action-1/proto/shims:/t/sluice-action-1/proto/bin:/usr/bin",
-    PROTO_HOME: `${run}/proto`,
+    PATH: "/usr/bin",
     RUNNER_TEMP: "/t",
     ACTIONS_RUNTIME_TOKEN: runtime,
     ACTIONS_RESULTS_URL: "https://results.example/",
@@ -35,6 +34,7 @@ function runner(given: Post = {}): FakeSystem {
     STATE_sluice: sluice,
     STATE_artifact: "sluice-run",
     STATE_own_machine: "true",
+    STATE_proto: "true",
     ...given.state,
     ...given.env,
   });
@@ -81,7 +81,11 @@ function created(system: FakeSystem): unknown {
 }
 
 test("after the repository's own steps, the post step releases the checkout in the clone", async () => {
-  const system = runner();
+  // A step of the repository's own pointed the job's PROTO_HOME and PATH at
+  // another proto: the release still has the run's.
+  const system = runner({
+    env: { PROTO_HOME: "/home/runner/.proto", PATH: "/home/runner/.proto/shims:/usr/bin" },
+  });
   assert.equal(await checksPost(system), 0);
   const [release] = system.actsOf("run");
   assert.equal(release?.program, sluice);
@@ -97,12 +101,20 @@ test("after the repository's own steps, the post step releases the checkout in t
   assert.equal(release?.cwd, `${run}/clone`);
   assert.equal(
     release?.env.PATH,
-    `${run}/bin:/t/sluice-action-1/proto/shims:/t/sluice-action-1/proto/bin:/usr/bin`,
+    `${run}/bin:${run}/proto/shims:${run}/proto/bin:/home/runner/.proto/shims:/usr/bin`,
   );
   assert.equal(release?.env.PROTO_HOME, `${run}/proto`);
   for (const name of ["INPUT_TOKEN", "ACTIONS_RUNTIME_TOKEN", "STATE_folder"]) {
     assert.equal(release?.env[name], undefined, name);
   }
+});
+
+test("after a run that installed no setup, the release has the run's bin alone before PATH", async () => {
+  const system = runner({ state: { STATE_proto: "" } });
+  assert.equal(await checksPost(system), 0);
+  const [release] = system.actsOf("run");
+  assert.equal(release?.env.PATH, `${run}/bin:/usr/bin`);
+  assert.equal(release?.env.PROTO_HOME, undefined);
 });
 
 test("a main step that installed no sluice runs no sluice command and keeps no report", async () => {

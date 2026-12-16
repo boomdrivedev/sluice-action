@@ -1,11 +1,13 @@
 // The checks action's post step, which the runner runs after every other
 // step of the job, whatever they came to (checkout-release). From what the
 // main step saved to the state, it releases the checkout `sluice job run`
-// kept, in the clone and with the variables the run had and the same
-// --own-machine (a-pools-job-releases-its-checkout-before-it-ends), keeps
-// the run's report as an artifact of the workflow run for the sign job,
-// and then fails where the release or the keeping failed. It removes the
-// run's folder whatever came before, and saves no cache.
+// kept, in the clone and with the variables the run had, proto's among
+// them where the run installed it, whatever the job's later steps left in
+// PROTO_HOME and PATH, and with the same --own-machine
+// (a-pools-job-releases-its-checkout-before-it-ends). It keeps the run's
+// report as an artifact of the workflow run for the sign job, and then
+// fails where the release or the keeping failed. It removes the run's
+// folder whatever came before, and saves no cache.
 
 import { keepArtifact } from "./artifact.ts";
 import { readRunState } from "./folder.ts";
@@ -38,7 +40,10 @@ export async function checksPost(system: System): Promise<number> {
     const command = releaseArgs(folder.checkout, folder.out, state.ownMachine);
     system.print(`sluice ${command.join(" ")}`);
     const released = await system.run(state.sluice, command, {
-      env: programVariables(env, { bin: folder.bin }),
+      env: programVariables(env, {
+        bin: folder.bin,
+        ...(state.proto ? { proto: folder.proto } : {}),
+      }),
       cwd: folder.clone,
       stream: true,
     });

@@ -193,9 +193,10 @@ out/                  sluice job run --out, the report
 checkout              sluice job run --checkout
 ```
 
-It saves the folder, the artifact's name and whether it passed
-`--own-machine` to `$GITHUB_STATE`. The post step reads them back from
-`STATE_*`, releases, keeps the report and removes the folder. It runs
+It saves the folder, the artifact's name, whether it passed
+`--own-machine` and whether it installed proto to `$GITHUB_STATE`. The
+post step reads them back from `STATE_*`, releases with the variables the
+run had, keeps the report and removes the folder. It runs
 nothing where the state names no folder, or no installed sluice. The
 sign action keeps `bin/`, `clone/`, one `report-<n>/` and `sign-<n>/`
 for each run it signs, and removes its folder in its main step's
