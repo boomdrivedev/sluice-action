@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  sluice-action is the GitHub Action that runs a sluice pool's claimed run
+  on GitHub's runner and signs it: boomdrivedev/sluice-action runs the run,
+  and its sign sub-action, boomdrivedev/sluice-action/sign, signs it.
+  sluice, in boomdrivedev/sluice, is the merge queue: it gates every merge
+  into a bolt and onto main on the checks a branch's policy requires, and
+  hands a run that no standing host takes to a pool on GitHub's runners.
+
+  sluice-action's rules and decisions are claims in Boom, and this
+  repository keeps none of its own: `boom query --repository
+  sluice-action` gives them, `boom query --repository sluice` gives
+  sluice's, and `boom query --path sluice-action:<file>` gives the claims
+  that bind a file. A change that relies on a claim names it; one that
+  departs from a claim names it and says why. A new rule or decision is
+  proposed to Boom as a claim, or as a new version of the claim that
+  covers it, and never written as a file.
+
+  Every moon command runs inside devenv shell. Commit by pathspec only:
+  git add <paths>; git commit -m "<subject>" -- <paths>. Conventional
+  Commits, scope the part of the tree touched. main is protected: work on
+  a worktree branch and land with sluice submit main.
+
+rules:
+  proposal:
+    - State what is out of scope and which later change it waits on
+  specs:
+    - Before you commit a change's specs, run `openspec validate --all --strict` in the shell and fix each requirement it refuses.
+  tasks:
+    - Every task names its verification, a moon task of a layer, which agents and people run by hand since the gate runs check-static alone, or the task says why no moon task can run it; a rule or decision the change makes is proposed to Boom as a claim
+    - A change that adds a language, a file type or a part with its own tooling has a task that puts it under treefmt, its linter and a check-static moon task, and makes the part a moon project of its own in .moon/workspace.yml, with its language declared and a task per check

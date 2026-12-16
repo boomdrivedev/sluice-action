@@ -1,0 +1,44 @@
+# sluice-action's gate: sluice gates every merge into a bolt and onto main
+# on the checks moon tags, in sluice-action's devenv shell. Every branch
+# requires the tasks tagged check-static alone, each project's format,
+# lint and typecheck, for the projects a candidate affects: no test, and
+# no build, runs in any gate of a boomdrive kit. The user, 2026-12-03,
+# through afterthought-design and boomdrive-design: "We still want Crew,
+# Flume, and Sluice running but we do not want the slow tests running
+# anywhere." The check-fast tag stays on its tasks for agents and people
+# to run by hand. The checks run on deneb, and the policy names no pool:
+# none of them needs another system. main and the bolts live on GitHub:
+# every round fetches them from origin and forms on what it holds, and a
+# landing is a leased push as the host's [forge] app. crew makes each bolt
+# there with `sluice branch create`.
+[tests]
+runner = "moon"
+toolchain = ["devenv", "print-dev-env"]
+
+# The one signer whose runs the gates count: deneb, where the sessions run
+# and submit, signing as sessions with its own key, as sluice's own policy
+# names it. A branch whose policy takes pull requests names its signers,
+# so main's pull requests are taken in.
+[signers.sessions]
+ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
+
+[branches."bolt/*"]
+required = ["#check-static"]
+parallel = 2
+batch = false
+flaky = "fail"
+timeout = "20m"
+remote = "origin"
+trust = ["sessions"]
+
+[branches.main]
+required = ["#check-static"]
+parallel = 2
+batch = true
+flaky = "fail"
+timeout = "20m"
+remote = "origin"
+trust = ["sessions"]
+
+[branches.main.pull_requests]
+reviews = 0

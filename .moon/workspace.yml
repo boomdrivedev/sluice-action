@@ -1,0 +1,25 @@
+# moon runs sluice-action's checks. The root project holds what spans the
+# tree; each part with its own language or tooling, the action among them,
+# is a project of its own, listed here, holding its own checks. A
+# branch's policy requires checks by tag:
+#   check-static  each project's format, lint and typecheck tasks, which
+#                 run no test and build nothing: the one tag every branch
+#                 of every boomdrive kit requires (the user, 2026-12-03)
+# Each check is tagged with its layer too, which agents and people run by
+# hand and no gate requires:
+#   check-fast    format, lint, typecheck and each project's tests
+# A task whose inputs are identical to a run that passed on this host, in
+# any worktree, replays from .moon/cache/outputs (a link into the git
+# common dir, made by devenv.nix), so every task's inputs name everything
+# it reads.
+$schema: 'https://moonrepo.dev/schemas/workspace.json'
+
+projects:
+  root: '.'
+
+# --affected compares against the merge-base with main.
+vcs:
+  client: 'git'
+  defaultBranch: 'main'
+
+telemetry: false
