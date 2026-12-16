@@ -1,0 +1,119 @@
+exports[`the archive's table of wrong cases 1`] = `
+{
+  "case": "a-backslash-path-that-climbs-out",
+  "answer": {
+    "ok": false,
+    "words": "the archive's entry \\"..\\\\\\\\report.json\\" is absolute or climbs out of its folder, so nothing is unzipped"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 10`] = `
+{
+  "case": "an-entry-cut-short",
+  "answer": {
+    "ok": false,
+    "words": "the archive's central directory is not one this reader reads, or lies past its end"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 11`] = `
+{
+  "case": "no-bytes",
+  "answer": {
+    "ok": false,
+    "words": "the archive is not a zip: it holds no end of central directory"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 12`] = `
+{
+  "case": "not-a-zip",
+  "answer": {
+    "ok": false,
+    "words": "the archive is not a zip: it holds no end of central directory"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 2`] = `
+{
+  "case": "a-bzip2-entry",
+  "answer": {
+    "ok": false,
+    "words": "the archive's entry report.json is compressed by the method 12, and this reader reads stored and deflated entries alone"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 3`] = `
+{
+  "case": "a-crc-that-differs",
+  "answer": {
+    "ok": false,
+    "words": "the archive's entry report.json does not match its CRC-32 and size"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 4`] = `
+{
+  "case": "a-directory-that-names-more-entries",
+  "answer": {
+    "ok": false,
+    "words": "the archive's central directory is cut short at its entry 3"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 5`] = `
+{
+  "case": "a-drive-path",
+  "answer": {
+    "ok": false,
+    "words": "the archive's entry \\"C:/report.json\\" is absolute or climbs out of its folder, so nothing is unzipped"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 6`] = `
+{
+  "case": "a-path-that-climbs-out-within",
+  "answer": {
+    "ok": false,
+    "words": "the archive's entry \\"out/../../why\\" is absolute or climbs out of its folder, so nothing is unzipped"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 7`] = `
+{
+  "case": "a-path-that-climbs-out",
+  "answer": {
+    "ok": false,
+    "words": "the archive's entry \\"../report.json\\" is absolute or climbs out of its folder, so nothing is unzipped"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 8`] = `
+{
+  "case": "an-absolute-path",
+  "answer": {
+    "ok": false,
+    "words": "the archive's entry \\"/etc/cron.d/x\\" is absolute or climbs out of its folder, so nothing is unzipped"
+  }
+}
+`;
+
+exports[`the archive's table of wrong cases 9`] = `
+{
+  "case": "an-encrypted-entry",
+  "answer": {
+    "ok": false,
+    "words": "the archive's entry report.json is encrypted"
+  }
+}
+`;
