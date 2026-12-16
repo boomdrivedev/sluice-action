@@ -11,10 +11,12 @@
 // (the-leading-host-records-a-pools-signed-result). The bundle is v0.3,
 // with the leaf certificate alone, as sluice's hosts verify it.
 
-import { createHash, sign as signBytes } from "node:crypto";
+import { createHash, generateKeyPairSync, sign as signBytes } from "node:crypto";
 import type { KeyObject } from "node:crypto";
 import { accept, type Checked, refuse } from "./checked.ts";
-import { isObject, type Visibility } from "./event.ts";
+import { type IdentityRequest, isObject, type Visibility } from "./event.ts";
+import { type Answered, answerOf, type System, succeeded } from "./system.ts";
+import { masks } from "./workflow.ts";
 
 /** The payload type a statement is signed under. */
 export const inToto = "application/vnd.in-toto+json";
@@ -302,4 +304,103 @@ export function bundleOf(
     },
     dsseEnvelope: envelope,
   };
+}
+
+/** What an answer of a service said, for a refusal: its status and the start of its body. */
+function saidBy(answered: Answered): string {
+  if (!answered.reached) return answered.error;
+  const body = new TextDecoder().decode(answered.bytes.subarray(0, 300)).trim();
+  return body === "" ? answerOf(answered) : `${answerOf(answered)}: ${body}`;
+}
+
+function jsonAnswer(answered: Answered): unknown {
+  if (!answered.reached) return undefined;
+  try {
+    return JSON.parse(new TextDecoder().decode(answered.bytes));
+  } catch {
+    return undefined;
+  }
+}
+
+/** Asks the runner for the job's identity token for Sigstore, and masks it. */
+export async function identityToken(
+  system: System,
+  request: IdentityRequest,
+): Promise<Checked<string>> {
+  const service = "the runner's identity token service";
+  const asked = await system.request({
+    method: "GET",
+    url: `${request.url}&audience=sigstore`,
+    headers: { Authorization: `Bearer ${request.token}`, Accept: "application/json" },
+  });
+  const answer = jsonAnswer(asked);
+  const token = isObject(answer) ? answer.value : undefined;
+  if (!succeeded(asked) || typeof token !== "string" || token === "") {
+    return refuse(`${service} refused the identity token: it answered ${saidBy(asked)}`);
+  }
+  for (const line of masks(token)) system.print(line);
+  return accept(token);
+}
+
+/**
+ * Signs a statement keylessly with the job's identity: an identity token,
+ * a key made in memory for this one statement, its certificate, the
+ * envelope, then the log's entry or the timestamp. Each refusal names the
+ * service and its answer, and no key outlives the call.
+ */
+export async function signStatement(
+  system: System,
+  request: IdentityRequest,
+  instance: Instance,
+  statement: Statement,
+): Promise<Checked<Record<string, unknown>>> {
+  const token = await identityToken(system, request);
+  if (!token.ok) return token;
+  const sub = subjectOfToken(token.value);
+  if (sub === undefined)
+    return refuse("the job's identity token names no sub to prove possession over");
+
+  const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const pem = publicKey.export({ type: "spki", format: "pem" }).toString();
+  const proof = signWith(privateKey, new TextEncoder().encode(sub));
+  const authority = `the certificate authority of ${instance.name}, ${instance.fulcio}`;
+  const issued = await system.request({
+    method: "POST",
+    url: `${instance.fulcio}/api/v2/signingCert`,
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(certificateRequest(token.value, pem, proof)),
+  });
+  if (!succeeded(issued)) return refuse(`${authority} answered ${saidBy(issued)}`);
+  const chain = readCertificateChain(jsonAnswer(issued));
+  if (!chain.ok) return refuse(`${authority}: ${chain.words}`);
+  const leaf = chain.value[0] ?? "";
+
+  const payload = payloadOf(statement);
+  const signature = signWith(privateKey, pae(inToto, payload));
+  const envelope = envelopeOf(payload, signature);
+
+  if ("rekor" in instance) {
+    const log = `the transparency log of ${instance.name}, ${instance.rekor}`;
+    const entered = await system.request({
+      method: "POST",
+      url: `${instance.rekor}/api/v1/log/entries`,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(logEntryRequest(envelope, leaf)),
+    });
+    if (!succeeded(entered)) return refuse(`${log} answered ${saidBy(entered)}`);
+    const entry = readLogEntry(jsonAnswer(entered));
+    if (!entry.ok) return refuse(`${log}: ${entry.words}`);
+    return accept(bundleOf(derOf(leaf), envelope, { kind: "log", entry: entry.value }));
+  }
+  const authorityOfTime = `the timestamp authority of ${instance.name}, ${instance.timestamps}`;
+  const stamped = await system.request({
+    method: "POST",
+    url: `${instance.timestamps}/api/v1/timestamp`,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(timestampRequest(signature)),
+  });
+  if (!succeeded(stamped) || !stamped.reached || stamped.bytes.length === 0) {
+    return refuse(`${authorityOfTime} answered ${saidBy(stamped)}`);
+  }
+  return accept(bundleOf(derOf(leaf), envelope, { kind: "timestamp", reply: stamped.bytes }));
 }
