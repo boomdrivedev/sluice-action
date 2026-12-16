@@ -1,4 +1,7 @@
 # The application tools, installed by proto and activated by the devenv
-# shell: moon itself. The system tools, proto among them, are
-# devenv.nix's.
+# shell: moon itself, and the Node the actions run on and their checks run
+# with (.moon/toolchains.yml reads the pin). Node 24 is the runtime of
+# `runs.using: node24`, so its newest release is pinned here. The system
+# tools, proto, Biome and actionlint among them, are devenv.nix's.
 moon = "2.6.1"
+node = "24.24.0"
