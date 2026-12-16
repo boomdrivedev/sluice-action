@@ -1,0 +1,16 @@
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:13Z","event":"submitted","id":3,"head":"6305100e89e249f088f6f21f998934c2895c2764"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:15Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:18Z","event":"opened","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","run":0}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:18Z","event":"claimed","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:18Z","event":"testing","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","submissions":[3],"place":"sluice/try/bolt/sluice-actions-words-propose-only-guiding-claims/1"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:33Z","event":"running","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","run":0}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:36Z","event":"ran","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","task":"root:format","hash":"50ee2c1ee10f464d82e6ee71973ec15874bdd77cc56f4cd40b359214de276402","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:36Z","event":"ran","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","task":"root:lint","hash":"acba154de13768382c6a852b43bedf634a88ffdadc1f56ee5ccf53580819c33b","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:36Z","event":"detail","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","detail":{"took_ms":168,"estimate_ms":180,"changed":["openspec/config.yaml"]}}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:36Z","event":"ended","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","run":0}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:36Z","event":"result","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:36Z","event":"landing","ids":[3],"from":"ccda5c95739942510bc2dfbbce0b51f52f3f7d3f","to":"caa01d18763fbddd144b1fdab306c2ba7971c321"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:41Z","event":"released","place":"sluice/try/bolt/sluice-actions-words-propose-only-guiding-claims/1"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:41Z","event":"closed","combination":"bbddc6bc98cf6aabd9e3d7b438b05dfe2a54f7ec","run":0}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:43Z","event":"landed","ids":[3],"to":"caa01d18763fbddd144b1fdab306c2ba7971c321"}
+{"schema":"sluice/log@1","at":"2026-12-16T21:55:45Z","event":"pending","id":3,"notification":"3:landed","why":"no session recorded"}

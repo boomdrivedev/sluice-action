@@ -1,0 +1,24 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/sluice-actions-words-propose-only-guiding-claims",
+  "log": "sluice/log@1",
+  "base": "caa01d18763fbddd144b1fdab306c2ba7971c321",
+  "verified": true,
+  "covered_by": {
+    "at": "caa01d18763fbddd144b1fdab306c2ba7971c321",
+    "result": "passed",
+    "ran": 2,
+    "replayed": 0
+  },
+  "window": 2,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "caa01d18763fbddd144b1fdab306c2ba7971c321",
+  "made_from": "main",
+  "kept": "2026-12-16T21:55:45Z"
+}
