@@ -131,7 +131,7 @@ function runner(given: Runner = {}): FakeSystem {
 /** The runner's STATE_* names the step saved, with their values. */
 function saved(system: FakeSystem): Record<string, string> {
   const state: Record<string, string> = {};
-  for (const match of (system.text("/r/state") ?? "").matchAll(/^(\w+)<<(.+)\n([^]*?)\n\2$/gm)) {
+  for (const match of (system.text("/r/state") ?? "").matchAll(/^(\w+)<<(.+)\n([\s\S]*?)\n\2$/gm)) {
     state[match[1] ?? ""] = match[3] ?? "";
   }
   return state;

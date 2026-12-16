@@ -19,6 +19,11 @@ const sign = read("sign/action.yml");
 
 type Inputs = Record<string, Record<string, unknown>>;
 
+// The job's own token, as an input's default names it: GitHub's expression,
+// which the runner evaluates, written in the metadata as it is.
+// biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub's expression, and no template of TypeScript's.
+const jobToken = "${{ github.token }}";
+
 // The badge colors and the Feather icons that GitHub's action metadata
 // supports, as GitHub's metadata syntax reference lists them.
 const colors = new Set([
@@ -96,7 +101,7 @@ test("the checks action takes system, empty by default, and token, the job's by 
   assert.equal(inputs.system?.required, false);
   assert.equal(inputs.system?.default, "");
   assert.equal(inputs.token?.required, false);
-  assert.equal(inputs.token?.default, "${{ github.token }}");
+  assert.equal(inputs.token?.default, jobToken);
 });
 
 test("the checks action gives the output checkout", () => {
@@ -107,7 +112,7 @@ test("the sign action takes token alone, the job's by default, and gives no outp
   const inputs = sign.inputs as Inputs;
   assert.deepEqual(Object.keys(inputs), ["token"]);
   assert.equal(inputs.token?.required, false);
-  assert.equal(inputs.token?.default, "${{ github.token }}");
+  assert.equal(inputs.token?.default, jobToken);
   assert.equal(sign.outputs, undefined);
 });
 

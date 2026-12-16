@@ -176,7 +176,7 @@ export function readCertificateChain(answer: unknown): Checked<string[]> {
 export function derOf(pem: string): Uint8Array {
   const body = pem
     .replace(/-----BEGIN CERTIFICATE-----/, "")
-    .replace(/-----END CERTIFICATE-----[^]*$/, "")
+    .replace(/-----END CERTIFICATE-----[\s\S]*$/, "")
     .replace(/\s+/g, "");
   return new Uint8Array(Buffer.from(body, "base64"));
 }
