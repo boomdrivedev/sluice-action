@@ -159,10 +159,13 @@ test("a release that fails keeps the report first, with its why, then fails nami
   assert.ok(order.indexOf("request") < order.indexOf("remove"));
 });
 
-test("a run that kept nothing keeps no artifact, and says so", async () => {
+test("a run that kept nothing is still released, keeps no artifact, and says so", async () => {
   const system = runner({ report: false, checkout: false });
   assert.equal(await checksPost(system), 0);
-  assert.deepEqual(system.actsOf("run"), []);
+  assert.deepEqual(
+    system.actsOf("run").map((each) => [each.program, each.args[1], each.cwd]),
+    [[sluice, "release", `${run}/clone`]],
+  );
   assert.deepEqual(system.actsOf("request"), []);
   assert.ok(
     system.printed.includes(

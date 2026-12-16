@@ -33,18 +33,16 @@ export async function checksPost(system: System): Promise<number> {
       system.print("sluice-action installed no sluice, so it releases nothing and keeps no report");
       return 0;
     }
-    if ((await system.readText(folder.checkout)) === undefined) {
-      system.print("sluice job run named no checkout, so none is released");
-    } else {
-      const command = releaseArgs(folder.checkout, folder.out, state.ownMachine);
-      system.print(`sluice ${command.join(" ")}`);
-      const released = await system.run(state.sluice, command, {
-        env: programVariables(env, { bin: folder.bin }),
-        cwd: folder.clone,
-        stream: true,
-      });
-      if (released.code !== 0) failures.push(exited("sluice job release", released));
-    }
+    // Whatever the run came to: where it named no checkout, sluice job
+    // release finds no file and answers 0.
+    const command = releaseArgs(folder.checkout, folder.out, state.ownMachine);
+    system.print(`sluice ${command.join(" ")}`);
+    const released = await system.run(state.sluice, command, {
+      env: programVariables(env, { bin: folder.bin }),
+      cwd: folder.clone,
+      stream: true,
+    });
+    if (released.code !== 0) failures.push(exited("sluice job release", released));
 
     const name = state.artifact ?? "sluice-run";
     const zip = await zipFolder(system, folder.out);
