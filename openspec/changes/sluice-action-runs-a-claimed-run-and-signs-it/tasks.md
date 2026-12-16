@@ -27,7 +27,7 @@ Context). Each commit names the claims that bind what it touches.
 
 ## 4. Installing sluice
 
-- [ ] 4.1 Write `action/src/install.ts`. Through `System`, it downloads the pinned archive for the runner's machine from `https://github.com/boomdrivedev/sluice/releases/download/<tag>/<archive>`, checks its SHA-256 against the pin's, and extracts it into the run's `bin/` with the runner's `tar`. It extracts nothing on a mismatch, fails naming the address and the answer on a failed download, writes `sluice.version` for a release and none for a fix build, and puts `bin/` on no `$GITHUB_PATH` (`sluice-install`, every requirement but the pin's). Unit tests use the fake `System`. Check that `devenv shell -- moon run action:test` passes.
+- [x] 4.1 Write `action/src/install.ts`. Through `System`, it downloads the pinned archive for the runner's machine from `https://github.com/boomdrivedev/sluice/releases/download/<tag>/<archive>`, checks its SHA-256 against the pin's, and extracts it into the run's `bin/` with the runner's `tar`. It extracts nothing on a mismatch, fails naming the address and the answer on a failed download, writes `sluice.version` for a release and none for a fix build, and puts `bin/` on no `$GITHUB_PATH` (`sluice-install`, every requirement but the pin's). Unit tests use the fake `System`. Check that `devenv shell -- moon run action:test` passes.
 
 ## 5. The run's folder, its variables and its clone
 
