@@ -1,0 +1,75 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The actions: the TypeScript that `runs.using: node24` runs as it is
+# tagged, with no build and no runtime dependency, for the checks action
+# (action.yml) and the sign action (sign/action.yml). Its dev
+# dependencies, TypeScript, Node's types and the YAML reader of the
+# metadata test, are package.json's, locked by package-lock.json and
+# installed by the install task, which each task that reads them depends
+# on. One task per check, each with the inputs it reads and nothing else.
+language: 'typescript'
+layer: 'application'
+
+fileGroups:
+  sources: ['src/**/*.ts', 'scripts/**/*.ts']
+  manifest: ['package.json', 'package-lock.json']
+  pins: ['/.prototools', '/devenv.nix', '/devenv.lock']
+
+tasks:
+  # No tag: it checks nothing. It installs the dev dependencies exactly as
+  # package-lock.json locks them, into node_modules, every time it runs.
+  install:
+    command: 'npm ci --no-audit --no-fund'
+    inputs: ['@group(manifest)', '@group(pins)']
+    options: {cache: false}
+  # Biome's recommended rules over the action's TypeScript and JSON, by the
+  # root biome.json.
+  lint:
+    command: 'biome lint .'
+    inputs:
+      - '@group(sources)'
+      - '@group(manifest)'
+      - 'tsconfig.json'
+      - 'release.json'
+      - 'setups.json'
+      - '/biome.json'
+      - '@group(pins)'
+    tags: [check-fast, check-static]
+  # tsc refuses any syntax Node cannot strip (erasableSyntaxOnly).
+  typecheck:
+    command: 'node_modules/.bin/tsc --noEmit'
+    deps: ['install']
+    inputs:
+      - '@group(sources)'
+      - '@group(manifest)'
+      - 'tsconfig.json'
+      - '@group(pins)'
+    tags: [check-fast, check-static]
+  # The unit tests, which start no process: every `*.test.ts` but the seam
+  # suite's.
+  test:
+    command: 'node --test "src/**/!(*.seam).test.ts" "scripts/**/*.test.ts"'
+    deps: ['install']
+    inputs:
+      - '@group(sources)'
+      - 'src/**/*.snapshot'
+      - 'src/cases/**/*'
+      - 'scripts/**/*.snapshot'
+      - '/action.yml'
+      - '/sign/action.yml'
+      - 'release.json'
+      - 'setups.json'
+      - '@group(manifest)'
+      - '@group(pins)'
+    tags: [check-fast]
+  # The seam suite, against both profiles of `System`: it runs a real
+  # program and signals it, serves bytes and a redirect on 127.0.0.1, and
+  # writes and removes files.
+  test-seam:
+    command: 'node --test "src/**/*.seam.test.ts"'
+    deps: ['install']
+    inputs:
+      - '@group(sources)'
+      - '@group(manifest)'
+      - '@group(pins)'
+    tags: [check-fast]

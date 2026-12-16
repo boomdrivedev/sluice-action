@@ -17,6 +17,7 @@ tasks:
       - '!/**/devenv.local.nix'
       - '!/**/.moon/cache/**'
       - '!/**/.DS_Store'
+      - '!/**/node_modules/**'
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true}
   # statix over the tree's Nix, devenv.nix and treefmt.nix, by the statix
