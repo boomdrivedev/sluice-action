@@ -35,7 +35,7 @@ const bodyOf = (request: HttpRequest) =>
     typeof request.body === "string"
       ? request.body
       : new TextDecoder().decode(request.body ?? new Uint8Array()),
-  ) as Record<string, never>;
+  ) as unknown;
 
 /** The services of an instance, each answering as the real one does, the authority checking the proof. */
 function services(visibility: "public" | "private"): FakeSystem {

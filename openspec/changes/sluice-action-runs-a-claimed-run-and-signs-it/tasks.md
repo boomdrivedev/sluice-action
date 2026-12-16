@@ -70,7 +70,7 @@ Context). Each commit names the claims that bind what it touches.
   6. Remove the folder in a `finally`.
 
   Write one unit test for each scenario of `run-signing`'s first three requirements and its last two, using the fake `System`; the fake records no `proto`, `moon`, `nix` or `devenv`. Check that `devenv shell -- moon run action:test` passes.
-- [ ] 8.5 Wire `action/src/sign-main.ts` and `action/src/sign-post.ts` to `NodeSystem`, `sign-run.ts` and the folder's removal. Check that `devenv shell -- moon run action:typecheck` passes, and that `GITHUB_EVENT_NAME=push devenv shell -- node action/src/sign-main.ts` exits 1 printing an `::error::` that names `push`. No moon task runs an entry under a runner's environment.
+- [x] 8.5 Wire `action/src/sign-main.ts` and `action/src/sign-post.ts` to `NodeSystem`, `sign-run.ts` and the folder's removal. Check that `devenv shell -- moon run action:typecheck` passes, and that `GITHUB_EVENT_NAME=push devenv shell -- node action/src/sign-main.ts` exits 1 printing an `::error::` that names `push`. No moon task runs an entry under a runner's environment.
 
 ## 9. The README, Boom and the pin
 
