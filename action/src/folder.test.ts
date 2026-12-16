@@ -122,7 +122,11 @@ test("the post step removes the run's folder with all it holds, and leaves anoth
 });
 
 test("a runner with no RUNNER_TEMP or no GITHUB_STATE is refused before any folder is made", async () => {
-  for (const env of [{ GITHUB_STATE: join(scratch, "s") }, { RUNNER_TEMP: scratch }]) {
+  const runners: Record<string, string>[] = [
+    { GITHUB_STATE: join(scratch, "s") },
+    { RUNNER_TEMP: scratch },
+  ];
+  for (const env of runners) {
     const made = await makeRunFolder(new ScratchSystem(env));
     assert.equal(made.ok, false);
   }

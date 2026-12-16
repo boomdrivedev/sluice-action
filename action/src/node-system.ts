@@ -1,6 +1,7 @@
 // The real profile of the seam: Node's own modules on the runner.
 
 import { spawn } from "node:child_process";
+import type { Dirent } from "node:fs";
 import {
   appendFile,
   chmod,
@@ -42,9 +43,9 @@ export class NodeSystem implements System {
   }
 
   async listFiles(folder: string): Promise<string[]> {
-    let entries: Awaited<ReturnType<typeof readdir>>;
+    let entries: Dirent[];
     try {
-      entries = await readdir(folder, { recursive: true, withFileTypes: true });
+      entries = await readdir(folder, { encoding: "utf8", recursive: true, withFileTypes: true });
     } catch (error) {
       if (isCode(error, "ENOENT")) return [];
       throw error;
