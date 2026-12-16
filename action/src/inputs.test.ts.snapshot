@@ -1,0 +1,69 @@
+exports[`the checks action's inputs' table of wrong cases 1`] = `
+{
+  "case": "a-dispatch-that-names-a-system",
+  "answer": {
+    "ok": false,
+    "words": "the input system names linux-x64 on a dispatch, whose claim names its system: give the input system on a pull request alone"
+  }
+}
+`;
+
+exports[`the checks action's inputs' table of wrong cases 2`] = `
+{
+  "case": "a-pull-request-whose-system-is-blank",
+  "answer": {
+    "ok": false,
+    "words": "the pull request's run names no system: the input system is empty, and names the system the head runs as, such as linux-x64"
+  }
+}
+`;
+
+exports[`the checks action's inputs' table of wrong cases 3`] = `
+{
+  "case": "a-pull-request-with-no-system",
+  "answer": {
+    "ok": false,
+    "words": "the pull request's run names no system: the input system is empty, and names the system the head runs as, such as linux-x64"
+  }
+}
+`;
+
+exports[`the checks action's inputs' table of wrong cases 4`] = `
+{
+  "case": "a-system-of-two-words",
+  "answer": {
+    "ok": false,
+    "words": "the input system is not one word: it holds whitespace or a control character, or begins with -: \\"linux x64\\""
+  }
+}
+`;
+
+exports[`the checks action's inputs' table of wrong cases 5`] = `
+{
+  "case": "a-system-that-is-a-flag",
+  "answer": {
+    "ok": false,
+    "words": "the input system is not one word: it holds whitespace or a control character, or begins with -: \\"--own-machine\\""
+  }
+}
+`;
+
+exports[`the checks action's inputs' table of wrong cases 6`] = `
+{
+  "case": "no-token-on-a-dispatch",
+  "answer": {
+    "ok": false,
+    "words": "the input token is empty, and authorizes the action's clone and sluice's fetches"
+  }
+}
+`;
+
+exports[`the checks action's inputs' table of wrong cases 7`] = `
+{
+  "case": "no-token-on-a-pull-request",
+  "answer": {
+    "ok": false,
+    "words": "the input token is empty, and authorizes the action's clone and sluice's fetches"
+  }
+}
+`;

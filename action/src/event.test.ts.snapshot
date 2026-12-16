@@ -1,0 +1,149 @@
+exports[`the checks action's event's table of wrong cases 1`] = `
+{
+  "case": "a-dispatch-whose-branch-holds-a-space",
+  "answer": {
+    "ok": false,
+    "words": "the dispatch's input branch is not one word: it holds whitespace or a control character, or begins with -: \\"main x\\""
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 10`] = `
+{
+  "case": "a-push",
+  "answer": {
+    "ok": false,
+    "words": "the checks action runs in a workflow_dispatch or a pull_request, and this run's event is push"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 11`] = `
+{
+  "case": "a-workflow-run",
+  "answer": {
+    "ok": false,
+    "words": "the checks action runs in a workflow_dispatch or a pull_request, and this run's event is workflow_run"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 12`] = `
+{
+  "case": "an-event-file-not-json",
+  "answer": {
+    "ok": false,
+    "words": "the run's event file is not JSON: Unexpected end of JSON input"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 13`] = `
+{
+  "case": "an-event-file-that-is-a-list",
+  "answer": {
+    "ok": false,
+    "words": "the run's event file is not a JSON object"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 14`] = `
+{
+  "case": "no-event-file",
+  "answer": {
+    "ok": false,
+    "words": "the run's event file, which GITHUB_EVENT_PATH names, is not there"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 15`] = `
+{
+  "case": "no-event-name",
+  "answer": {
+    "ok": false,
+    "words": "the checks action runs in a workflow_dispatch or a pull_request, and this run's event is not named"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 2`] = `
+{
+  "case": "a-dispatch-whose-claim-is-a-flag",
+  "answer": {
+    "ok": false,
+    "words": "the dispatch's input claim is not one word: it holds whitespace or a control character, or begins with -: \\"--own-machine\\""
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 3`] = `
+{
+  "case": "a-dispatch-whose-claim-is-a-number",
+  "answer": {
+    "ok": false,
+    "words": "the dispatch's input claim is not text: 4"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 4`] = `
+{
+  "case": "a-dispatch-with-no-branch",
+  "answer": {
+    "ok": false,
+    "words": "the dispatch names no branch: its input branch is empty"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 5`] = `
+{
+  "case": "a-dispatch-with-no-claim",
+  "answer": {
+    "ok": false,
+    "words": "the dispatch names no claim: its input claim is empty"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 6`] = `
+{
+  "case": "a-dispatch-with-no-inputs",
+  "answer": {
+    "ok": false,
+    "words": "the dispatch names no claim: its input claim is empty"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 7`] = `
+{
+  "case": "a-pull-request-whose-head-is-short",
+  "answer": {
+    "ok": false,
+    "words": "the pull request's head is not a commit: \\"4f2c9e1\\""
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 8`] = `
+{
+  "case": "a-pull-request-with-no-base",
+  "answer": {
+    "ok": false,
+    "words": "the pull request names no base branch"
+  }
+}
+`;
+
+exports[`the checks action's event's table of wrong cases 9`] = `
+{
+  "case": "a-pull-request-with-no-pull-request",
+  "answer": {
+    "ok": false,
+    "words": "the pull_request event names no pull request"
+  }
+}
+`;
