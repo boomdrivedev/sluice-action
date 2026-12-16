@@ -1,0 +1,63 @@
+exports[`the gate's table of wrong pins 1`] = `
+{
+  "case": "a-manifest-that-is-not-json",
+  "findings": [
+    "action/package.json is not a JSON object"
+  ]
+}
+`;
+
+exports[`the gate's table of wrong pins 2`] = `
+{
+  "case": "a-manifest-with-a-version",
+  "findings": [
+    "action/package.json names the version \\"1.0.0\\", and no file of the tree carries a version"
+  ]
+}
+`;
+
+exports[`the gate's table of wrong pins 3`] = `
+{
+  "case": "a-missing-digest",
+  "findings": [
+    "action/release.json's assets names no SHA-256 of sluice-aarch64-darwin.tar.gz"
+  ]
+}
+`;
+
+exports[`the gate's table of wrong pins 4`] = `
+{
+  "case": "a-pin-of-0.0.0",
+  "findings": [
+    "action/release.json pins no sluice (0.0.0): this tree of the action installs none, so name a commit of the action whose pin names a sluice release or fix build"
+  ]
+}
+`;
+
+exports[`the gate's table of wrong pins 5`] = `
+{
+  "case": "a-pin-of-another-form",
+  "findings": [
+    "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"latest\\""
+  ]
+}
+`;
+
+exports[`the gate's table of wrong pins 6`] = `
+{
+  "case": "an-archive-of-no-machine",
+  "findings": [
+    "action/release.json names sluice-x86_64-darwin.tar.gz, which is no archive of sluice's"
+  ]
+}
+`;
+
+exports[`the gate's table of wrong pins 7`] = `
+{
+  "case": "no-release-file-and-a-version",
+  "findings": [
+    "the action's tree holds no pin, action/release.json",
+    "action/package.json names the version \\"0.0.0\\", and no file of the tree carries a version"
+  ]
+}
+`;

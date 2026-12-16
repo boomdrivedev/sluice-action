@@ -1,0 +1,1 @@
+{"release": {"sluice": "sluice-e181483", "assets": {"sluice-x86_64-linux.tar.gz": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "sluice-aarch64-linux.tar.gz": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}, "manifest": {"name": "sluice-action", "private": true, "type": "module"}}

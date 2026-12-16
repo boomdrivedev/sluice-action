@@ -10,8 +10,9 @@
 #   check-fast    format, lint, typecheck and each project's tests
 # The projects and their tasks:
 #   root          format (treefmt) and lint (statix)
-#   action        lint (Biome), typecheck (tsc), test (the unit tests)
-#                 and test-seam (the seam suite), and install (npm ci),
+#   action        lint (Biome), typecheck (tsc), release (the pin of
+#                 sluice, check-release.ts), test (the unit tests) and
+#                 test-seam (the seam suite), and install (npm ci),
 #                 untagged, which typecheck and the tests depend on
 # A task whose inputs are identical to a run that passed on this host, in
 # any worktree, replays from .moon/cache/outputs (a link into the git

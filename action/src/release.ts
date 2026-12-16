@@ -28,6 +28,11 @@ export interface Release {
   readonly assets: Readonly<Record<SluiceArchive, string>>;
 }
 
+/** The address of an archive of the sluice release or fix build a tag names. */
+export function archiveUrl(tag: string, archive: SluiceArchive): string {
+  return `https://github.com/boomdrivedev/sluice/releases/download/${tag}/${archive}`;
+}
+
 /** The pin of the action's own tree. */
 export const releaseFile: string = join(import.meta.dirname, "..", "release.json");
 
