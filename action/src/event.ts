@@ -117,3 +117,118 @@ export function readChecksEvent(
   if (base.value === undefined) return refuse("the pull request names no base branch");
   return accept({ kind: "pull_request", head, base: base.value });
 }
+
+/** The repository's visibility, which picks the Sigstore instance GitHub uses for it. */
+export type Visibility = "public" | "private" | "internal";
+
+/** What the sign action signs. */
+export type SignEvent =
+  | {
+      readonly kind: "dispatch";
+      readonly claim: string;
+      readonly branch: string;
+      readonly visibility: Visibility;
+    }
+  | {
+      readonly kind: "workflow_run";
+      /** The triggering sluice-pr run's id, whose artifacts hold each system's report. */
+      readonly run: string;
+      /** The head the triggering run ran. */
+      readonly head: string;
+      /** Its first pull request's base branch; undefined where it names no pull request. */
+      readonly base: string | undefined;
+      readonly visibility: Visibility;
+    };
+
+function readVisibility(event: Json): Checked<Visibility> {
+  const visibility = isObject(event.repository) ? event.repository.visibility : undefined;
+  if (visibility === "public" || visibility === "private" || visibility === "internal") {
+    return accept(visibility);
+  }
+  return refuse(
+    `the event's repository.visibility is not public, private or internal: ${JSON.stringify(visibility) ?? "missing"}`,
+  );
+}
+
+/**
+ * Reads what the sign action signs from the event's name and the event
+ * file's text: a dispatch's claimed run, or a workflow_run's head on each
+ * system, its base read from its first pull request (run-signing).
+ */
+export function readSignEvent(
+  eventName: string | undefined,
+  eventText: string | undefined,
+): Checked<SignEvent> {
+  if (eventName !== "workflow_dispatch" && eventName !== "workflow_run") {
+    return refuse(
+      `the sign action runs in a workflow_dispatch or a workflow_run, and this run's event is ${eventNamed(eventName)}`,
+    );
+  }
+  const event = eventFile(eventText);
+  if (!event.ok) return event;
+  if (eventName === "workflow_dispatch") {
+    const dispatch = readDispatch(event.value);
+    if (!dispatch.ok) return dispatch;
+    const visibility = readVisibility(event.value);
+    if (!visibility.ok) return visibility;
+    return accept({ kind: "dispatch", ...dispatch.value, visibility: visibility.value });
+  }
+  const run = isObject(event.value.workflow_run) ? event.value.workflow_run : undefined;
+  if (run === undefined) return refuse("the workflow_run event names no workflow run");
+  if (typeof run.id !== "number" || !Number.isSafeInteger(run.id) || run.id <= 0) {
+    return refuse(
+      `the workflow run's id is not a run's id: ${JSON.stringify(run.id) ?? "missing"}`,
+    );
+  }
+  if (typeof run.head_sha !== "string" || !isCommit(run.head_sha)) {
+    return refuse(
+      `the workflow run's head_sha is not a commit: ${JSON.stringify(run.head_sha) ?? "missing"}`,
+    );
+  }
+  const pulls = Array.isArray(run.pull_requests) ? run.pull_requests : [];
+  const first: unknown = pulls[0];
+  let base: string | undefined;
+  if (first !== undefined) {
+    const ref = eventWord(
+      isObject(first) && isObject(first.base) ? first.base.ref : undefined,
+      "the workflow run's first pull request's base",
+    );
+    if (!ref.ok) return ref;
+    if (ref.value === undefined) {
+      return refuse("the workflow run's first pull request names no base branch");
+    }
+    base = ref.value;
+  }
+  const visibility = readVisibility(event.value);
+  if (!visibility.ok) return visibility;
+  return accept({
+    kind: "workflow_run",
+    run: String(run.id),
+    head: run.head_sha,
+    base,
+    visibility: visibility.value,
+  });
+}
+
+/** Where the job asks for its identity token: the runner's request address and its bearer token. */
+export interface IdentityRequest {
+  readonly url: string;
+  readonly token: string;
+}
+
+/** The job's identity token request, refused where the job grants no id-token: write. */
+export function readIdentityRequest(
+  env: Readonly<Record<string, string>>,
+): Checked<IdentityRequest> {
+  for (const name of ["ACTIONS_ID_TOKEN_REQUEST_URL", "ACTIONS_ID_TOKEN_REQUEST_TOKEN"]) {
+    if ((env[name] ?? "") === "") {
+      return refuse(
+        `the job grants no identity token: ${name} is not set, so the sign job needs the permission id-token: write`,
+      );
+    }
+  }
+  return accept({
+    url: env.ACTIONS_ID_TOKEN_REQUEST_URL ?? "",
+    token: env.ACTIONS_ID_TOKEN_REQUEST_TOKEN ?? "",
+  });
+}
