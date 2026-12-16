@@ -13,9 +13,13 @@ context: |
   sluice-action` gives them, `boom query --repository sluice` gives
   sluice's, and `boom query --path sluice-action:<file>` gives the claims
   that bind a file. A change that relies on a claim names it; one that
-  departs from a claim names it and says why. A new rule or decision is
-  proposed to Boom as a claim, or as a new version of the claim that
-  covers it, and never written as a file.
+  departs from a claim names it and says why. A new rule or decision that
+  guides other work in its scope (the whole system, a context or this
+  repository) is proposed to Boom as a claim, or as a new version of the
+  claim that covers it, and never written as a file; what one change
+  builds stays in its OpenSpec change, as
+  `boom-holds-an-invariant-or-a-decision-only-where-it-guides-other-work`
+  decides.
 
   Every moon command runs inside devenv shell. Commit by pathspec only:
   git add <paths>; git commit -m "<subject>" -- <paths>. Conventional
@@ -28,5 +32,5 @@ rules:
   specs:
     - Before you commit a change's specs, run `openspec validate --all --strict` in the shell and fix each requirement it refuses.
   tasks:
-    - Every task names its verification, a moon task of a layer, which agents and people run by hand since the gate runs check-static alone, or the task says why no moon task can run it; a rule or decision the change makes is proposed to Boom as a claim
+    - Every task names its verification, a moon task of a layer, which agents and people run by hand since the gate runs check-static alone, or the task says why no moon task can run it; a rule or decision the change makes that guides other work in its scope (the whole system, a context or this repository) is proposed to Boom as a claim, and what the change builds stays in its OpenSpec change, as `boom-holds-an-invariant-or-a-decision-only-where-it-guides-other-work` decides
     - A change that adds a language, a file type or a part with its own tooling has a task that puts it under treefmt, its linter and a check-static moon task, and makes the part a moon project of its own in .moon/workspace.yml, with its language declared and a task per check
