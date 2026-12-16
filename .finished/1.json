@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 1,
+  "branch": "bolt/sluice-action-runs-and-signs-a-pools-run",
+  "head": "b3b9f3982022638b2ea4320099633f3db87448cb",
+  "from": {
+    "agent": "change/sluice-action-runs-a-claimed-run-and-signs-it",
+    "worktree": "change/sluice-action-runs-a-claimed-run-and-signs-it",
+    "path": "/Users/chuck/.local/share/flume/places/4209b4dbe91c/change--sluice-action-runs-a-claimed-run-and-signs-it",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-16T20:09:41Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "1d4cff188228ac04ac807bf43d06eb34caac9203",
+    "on": "ccda5c95739942510bc2dfbbce0b51f52f3f7d3f",
+    "submissions": [
+      1
+    ]
+  },
+  "result": "passed",
+  "landed_as": "efe656be9d8c48059d318fca63f347079f22345a",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 18000,
+  "span": "00-cbe5cf0e2ee79114215104912ef3c84d-24048cc4f26a7e2c-01"
+}

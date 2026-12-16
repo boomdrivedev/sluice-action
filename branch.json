@@ -1,0 +1,24 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/sluice-action-runs-and-signs-a-pools-run",
+  "log": "sluice/log@1",
+  "base": "efe656be9d8c48059d318fca63f347079f22345a",
+  "verified": true,
+  "covered_by": {
+    "at": "efe656be9d8c48059d318fca63f347079f22345a",
+    "result": "passed",
+    "ran": 1,
+    "replayed": 4
+  },
+  "window": 2,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "efe656be9d8c48059d318fca63f347079f22345a",
+  "made_from": "main",
+  "kept": "2026-12-16T20:10:11Z"
+}
