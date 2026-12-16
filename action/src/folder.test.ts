@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, realpath, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import {
+  layout,
+  makeRunFolder,
+  readRunState,
+  removeRunFolder,
+  saveState,
+  stateNames,
+} from "./folder.ts";
+import { NodeSystem } from "./node-system.ts";
+
+/** The real profile in a scratch folder, given the step's environment. */
+class ScratchSystem extends NodeSystem {
+  readonly env: Record<string, string>;
+  constructor(env: Record<string, string>) {
+    super();
+    this.env = env;
+  }
+  override environment(): Readonly<Record<string, string>> {
+    return { ...this.env };
+  }
+}
+
+/** The STATE_* variables the runner gives the post step from $GITHUB_STATE's file commands. */
+function stateOf(text: string): Record<string, string> {
+  const env: Record<string, string> = {};
+  const lines = text.split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = /^([^<=]+)<<(.+)$/.exec(lines[index] ?? "");
+    if (match === null) continue;
+    const [, name, delimiter] = match;
+    const value: string[] = [];
+    for (index += 1; lines[index] !== delimiter; index += 1) value.push(lines[index] ?? "");
+    env[`STATE_${name}`] = value.join("\n");
+  }
+  return env;
+}
+
+let scratch: string;
+before(async () => {
+  scratch = await realpath(await mkdtemp(join(tmpdir(), "sluice-action-folder-")));
+});
+after(async () => rm(scratch, { recursive: true, force: true }));
+
+test("the run's folder is the action's own under RUNNER_TEMP, with mode 0700, saved for the post step", async () => {
+  const state = join(scratch, "state-1");
+  const system = new ScratchSystem({ RUNNER_TEMP: scratch, GITHUB_STATE: state });
+  const made = await makeRunFolder(system);
+  assert.ok(made.ok);
+  assert.match(made.value.root, new RegExp(`^${scratch}/sluice-action-[^/]+$`));
+  assert.equal((await stat(made.value.root)).mode & 0o777, 0o700);
+  assert.deepEqual(made.value, layout(made.value.root));
+  assert.deepEqual(stateOf(await readFile(state, "utf8")), {
+    STATE_folder: made.value.root,
+  });
+});
+
+test("the post step reads back the folder and each fact the main step saved", async () => {
+  const state = join(scratch, "state-2");
+  const system = new ScratchSystem({ RUNNER_TEMP: scratch, GITHUB_STATE: state });
+  const made = await makeRunFolder(system);
+  assert.ok(made.ok);
+  await saveState(system, stateNames.sluice, join(made.value.bin, "sluice"));
+  await saveState(system, stateNames.artifact, "sluice-run-linux-x64");
+  await saveState(system, stateNames.ownMachine, "true");
+  const read = readRunState({ RUNNER_TEMP: scratch, ...stateOf(await readFile(state, "utf8")) });
+  assert.deepEqual(read, {
+    ok: true,
+    value: {
+      folder: made.value,
+      sluice: join(made.value.bin, "sluice"),
+      artifact: "sluice-run-linux-x64",
+      ownMachine: true,
+    },
+  });
+});
+
+test("a main step that saved only its folder installed no sluice, and passed no --own-machine", () => {
+  const root = join(scratch, "sluice-action-x");
+  assert.deepEqual(readRunState({ RUNNER_TEMP: scratch, STATE_folder: root }), {
+    ok: true,
+    value: { folder: layout(root), sluice: undefined, artifact: undefined, ownMachine: false },
+  });
+});
+
+test("a main step that saved no folder leaves the post step nothing", () => {
+  assert.deepEqual(readRunState({ RUNNER_TEMP: scratch }), { ok: true, value: undefined });
+});
+
+test("a folder that is not the action's own under RUNNER_TEMP is refused", () => {
+  for (const root of [
+    "/home/runner",
+    join(scratch, "other"),
+    join(scratch, "sluice-action-x", "y"),
+  ]) {
+    const read = readRunState({ RUNNER_TEMP: scratch, STATE_folder: root });
+    assert.equal(read.ok, false, root);
+  }
+});
+
+test("the post step removes the run's folder with all it holds, and leaves another folder", async () => {
+  const state = join(scratch, "state-3");
+  const system = new ScratchSystem({ RUNNER_TEMP: scratch, GITHUB_STATE: state });
+  const made = await makeRunFolder(system);
+  assert.ok(made.ok);
+  await system.makeFolder(made.value.clone, 0o700);
+  await system.writeFile(join(made.value.clone, "config"), "ghs_ab", 0o600);
+  const post = new ScratchSystem({
+    RUNNER_TEMP: scratch,
+    ...stateOf(await readFile(state, "utf8")),
+  });
+  await removeRunFolder(post);
+  await assert.rejects(stat(made.value.root), { code: "ENOENT" });
+
+  const outside = new ScratchSystem({ RUNNER_TEMP: scratch, STATE_folder: scratch });
+  await removeRunFolder(outside);
+  assert.ok((await stat(scratch)).isDirectory());
+});
+
+test("a runner with no RUNNER_TEMP or no GITHUB_STATE is refused before any folder is made", async () => {
+  for (const env of [{ GITHUB_STATE: join(scratch, "s") }, { RUNNER_TEMP: scratch }]) {
+    const made = await makeRunFolder(new ScratchSystem(env));
+    assert.equal(made.ok, false);
+  }
+});
