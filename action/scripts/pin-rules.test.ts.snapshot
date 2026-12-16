@@ -29,7 +29,10 @@ exports[`the gate's table of wrong pins 4`] = `
 {
   "case": "a-pin-of-0.0.0",
   "findings": [
-    "action/release.json pins no sluice (0.0.0): this tree of the action installs none, so name a commit of the action whose pin names a sluice release or fix build"
+    "action/release.json pins no sluice (0.0.0): this tree of the action installs none, so name a commit of the action whose pin names a sluice release or fix build",
+    "action/release.json's assets names no SHA-256 of sluice-x86_64-linux.tar.gz",
+    "action/release.json's assets names no SHA-256 of sluice-aarch64-linux.tar.gz",
+    "action/release.json's assets names no SHA-256 of sluice-aarch64-darwin.tar.gz"
   ]
 }
 `;
@@ -45,6 +48,19 @@ exports[`the gate's table of wrong pins 5`] = `
 
 exports[`the gate's table of wrong pins 6`] = `
 {
+  "case": "a-pin-of-latest-with-no-digest-and-a-stray-archive",
+  "findings": [
+    "action/release.json's sluice is not a version <x.y.z> or a fix build sluice-<commit> of 7 to 40 hexadecimal digits: \\"latest\\"",
+    "action/release.json's assets names no SHA-256 of sluice-x86_64-linux.tar.gz",
+    "action/release.json's assets names no SHA-256 of sluice-aarch64-linux.tar.gz",
+    "action/release.json's assets names no SHA-256 of sluice-aarch64-darwin.tar.gz",
+    "action/release.json names sluice-x86_64-windows.zip, which is no archive of sluice's"
+  ]
+}
+`;
+
+exports[`the gate's table of wrong pins 7`] = `
+{
   "case": "an-archive-of-no-machine",
   "findings": [
     "action/release.json names sluice-x86_64-darwin.tar.gz, which is no archive of sluice's"
@@ -52,7 +68,7 @@ exports[`the gate's table of wrong pins 6`] = `
 }
 `;
 
-exports[`the gate's table of wrong pins 7`] = `
+exports[`the gate's table of wrong pins 8`] = `
 {
   "case": "no-release-file-and-a-version",
   "findings": [

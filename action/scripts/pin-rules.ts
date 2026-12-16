@@ -8,7 +8,7 @@
 
 import { createHash } from "node:crypto";
 import { accept, type Checked, refuse } from "../src/checked.ts";
-import { readPin, readRelease, type SluiceArchive, sluiceArchives } from "../src/release.ts";
+import { readPin, releaseFaults, type SluiceArchive, sluiceArchives } from "../src/release.ts";
 
 /** What a move pins: a version, or a fix build's tag, and the tag it reads. */
 export interface Target {
@@ -61,6 +61,19 @@ export function renderRelease(
   return `{\n  "sluice": ${JSON.stringify(sluice)},\n  "assets": {\n${lines.join(",\n")}\n  }\n}\n`;
 }
 
+/** The release file's assets, where it is a JSON object whose assets is one; none otherwise. */
+function assetsOf(release: string | undefined): Record<string, unknown> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(release ?? "");
+  } catch {
+    return {};
+  }
+  const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+  return isObject(parsed) && isObject(parsed.assets) ? parsed.assets : {};
+}
+
 /**
  * What the gate finds wrong with the pin: one finding per fault, in words
  * that name its file. `release` is the text of action/release.json,
@@ -70,15 +83,10 @@ export function renderRelease(
  * no other; the manifest must be a JSON object that names no `version`.
  */
 export function pinFindings(release: string | undefined, manifest: string): string[] {
-  const findings: string[] = [];
-  const read = readRelease(release);
-  if (!read.ok) findings.push(read.words);
-  else {
-    const parsed = JSON.parse(release ?? "{}") as { assets: Record<string, unknown> };
-    for (const name of Object.keys(parsed.assets)) {
-      if (!(sluiceArchives as readonly string[]).includes(name)) {
-        findings.push(`action/release.json names ${name}, which is no archive of sluice's`);
-      }
+  const findings = releaseFaults(release);
+  for (const name of Object.keys(assetsOf(release))) {
+    if (!(sluiceArchives as readonly string[]).includes(name)) {
+      findings.push(`action/release.json names ${name}, which is no archive of sluice's`);
     }
   }
   let parsed: unknown;

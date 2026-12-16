@@ -65,39 +65,67 @@ export function readPin(sluice: unknown): Checked<{ tag: string; version: string
   );
 }
 
-/** Reads the pin's text, refusing the file and naming the key that is wrong. */
-export function readRelease(text: string | undefined): Checked<Release> {
-  if (text === undefined) return refuse(`the action's tree holds no pin, ${named}`);
+/** What a reading of the pin found: the release, or every fault in the order it is read. */
+type Examined =
+  | { readonly ok: true; readonly value: Release }
+  | { readonly ok: false; readonly faults: readonly [string, ...string[]] };
+
+function examine(text: string | undefined): Examined {
+  const refused = (fault: string): Examined => ({ ok: false, faults: [fault] });
+  if (text === undefined) return refused(`the action's tree holds no pin, ${named}`);
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch (error) {
-    return refuse(`${named} is not JSON: ${(error as Error).message}`);
+    return refused(`${named} is not JSON: ${(error as Error).message}`);
   }
-  if (!isObject(parsed)) return refuse(`${named} is not a JSON object`);
+  if (!isObject(parsed)) return refused(`${named} is not a JSON object`);
+  const faults: string[] = [];
   const pin = readPin(parsed.sluice);
-  if (!pin.ok) return pin;
+  if (!pin.ok) faults.push(pin.words);
+  const digests: Partial<Record<SluiceArchive, string>> = {};
   const assets = parsed.assets;
   if (!isObject(assets)) {
-    return refuse(`${named}'s assets is not an object: ${JSON.stringify(assets) ?? "missing"}`);
-  }
-  for (const archive of sluiceArchives) {
-    const each = assets[archive];
-    if (each === undefined) {
-      return refuse(`${named}'s assets names no SHA-256 of ${archive}`);
+    faults.push(`${named}'s assets is not an object: ${JSON.stringify(assets) ?? "missing"}`);
+  } else {
+    for (const archive of sluiceArchives) {
+      const each = assets[archive];
+      if (each === undefined) {
+        faults.push(`${named}'s assets names no SHA-256 of ${archive}`);
+      } else if (typeof each !== "string" || !digest.test(each)) {
+        faults.push(
+          `${named}'s assets.${archive} is not a SHA-256 of 64 lowercase hexadecimal digits: ${JSON.stringify(each)}`,
+        );
+      } else {
+        digests[archive] = each;
+      }
     }
-    if (typeof each !== "string" || !digest.test(each)) {
-      return refuse(
-        `${named}'s assets.${archive} is not a SHA-256 of 64 lowercase hexadecimal digits: ${JSON.stringify(each)}`,
-      );
-    }
   }
-  const digests = {} as Record<SluiceArchive, string>;
-  for (const archive of sluiceArchives) digests[archive] = assets[archive] as string;
-  return accept({
-    sluice: parsed.sluice as string,
-    tag: pin.value.tag,
-    version: pin.value.version,
-    assets: digests,
-  });
+  const [first, ...rest] = faults;
+  if (first !== undefined) return { ok: false, faults: [first, ...rest] };
+  if (!pin.ok) return { ok: false, faults: [pin.words] };
+  return {
+    ok: true,
+    value: {
+      sluice: parsed.sluice as string,
+      tag: pin.value.tag,
+      version: pin.value.version,
+      assets: digests as Record<SluiceArchive, string>,
+    },
+  };
+}
+
+/**
+ * Every fault of the pin's text, in the order it is read, each naming the
+ * file and the key that is wrong: none where it is a pin the actions read.
+ */
+export function releaseFaults(text: string | undefined): string[] {
+  const examined = examine(text);
+  return examined.ok ? [] : [...examined.faults];
+}
+
+/** Reads the pin's text, refusing the file with its first fault, which names the key that is wrong. */
+export function readRelease(text: string | undefined): Checked<Release> {
+  const examined = examine(text);
+  return examined.ok ? accept(examined.value) : refuse(examined.faults[0]);
 }
