@@ -1,0 +1,8 @@
+{
+  "sluice": "sluice-a70d071",
+  "assets": {
+    "sluice-x86_64-linux.tar.gz": "8d71e13f6aa7ced5eda8f4b3c27e75e6285f29686aa3ad52aed731944cd019f6",
+    "sluice-aarch64-linux.tar.gz": "45bae416fc706fd2f7c3e24ec967b2d98390ee8dd5c222b703f7e4c67420e99b",
+    "sluice-aarch64-darwin.tar.gz": "8b082ed977e4e1d832d39f151c878e927f5c10cac6aa91fffc495fa3f933df61"
+  }
+}

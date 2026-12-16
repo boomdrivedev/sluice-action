@@ -1,0 +1,181 @@
+exports[`a private repository's bundle holds the leaf, the timestamp, no log entry, and the envelope 1`] = `
+{
+  "mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+  "verificationMaterial": {
+    "certificate": {
+      "rawBytes": "MIICEDCCAbagAwIBAgIUOAStM0bKYEw077OaSZKAGzJ0AukwCgYIKoZIzj0EAwIwMzEbMBkGA1UECgwSc2x1aWNlLWFjdGlvbiB0ZXN0MRQwEgYDVQQDDAthIHRlc3Qgcm9vdDAeFw0yNjEyMTYxNzQ2MDlaFw0zNjEyMTMxNzQ2MDlaMB0xGzAZBgNVBAoMEnNsdWljZS1hY3Rpb24gdGVzdDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABON3WQA5V8RCPp87x/64YFAjPrIcIs9P5X2lYerp9UX5rFAfjphX9BhA/Yflpcn02uGt4YQ3yJccHYQWn/a0bM6jgb0wgbowUwYDVR0RBEwwSoZIaHR0cHM6Ly9naXRodWIuY29tL2FjbWUvd2ViLy5naXRodWIvd29ya2Zsb3dzL3NsdWljZS55bWxAcmVmcy9oZWFkcy9tYWluMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAdBgNVHQ4EFgQUgCiYLrkw4uqxSxYuF2mdLkceDVMwHwYDVR0jBBgwFoAUloErXQ/izlvbS8rKark1I1ug9kYwCgYIKoZIzj0EAwIDSAAwRQIgZxV+l6tFsHuJWOuLYcWBKCi5bC+7d6HfIS19IZ+IkzMCIQDWtCUipch5m2qdoZHSeHRy9miJRuZfcKMu+s4x/p/8tQ=="
+    },
+    "tlogEntries": [],
+    "timestampVerificationData": {
+      "rfc3161Timestamps": [
+        {
+          "signedTimestamp": "MDYCAQEwMTANBglghkgBZQMEAgEFAAQgKEYsHlslAlUFvWXFkc/kTXHIxsJb4YqHd4D2pZBPe9w="
+        }
+      ]
+    }
+  },
+  "dsseEnvelope": {
+    "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoiY2xpOmJ1aWxkIiwiZGlnZXN0Ijp7InNoYTI1NiI6IjQ0NTc1Y2Y1YjI4NTEyZDc1NjQ0YmY1NGE1MTdkY2VmMzA0ZmY4MDlmZDUxMTc0NzYyMWI0ZDY0ZjE5YWFjNjYifX0seyJuYW1lIjoiY2xpOnRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiOWY4NmQwODE4ODRjN2Q2NTlhMmZlYWEwYzU1YWQwMTVhM2JmNGYxYjJiMGI4MjJjZDE1ZDZjMTViMGYwMGEwOCJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2FnZW50cGxvdC5naXRodWIuaW8vc2x1aWNlL3J1bi92MSIsInByZWRpY2F0ZSI6eyJydW4iOnsiY2xhaW0iOiJwb29sL2dpdGh1Yi80IiwiYnJhbmNoIjoibWFpbiJ9LCJyZXN1bHRzIjpbeyJ0YXNrIjoiY2xpOmJ1aWxkIiwib3V0Y29tZSI6InBhc3MifV19fQ==",
+    "payloadType": "application/vnd.in-toto+json",
+    "signatures": [
+      {
+        "sig": "YSBmaXhlZCBzaWduYXR1cmU=",
+        "keyid": ""
+      }
+    ]
+  }
+}
+`;
+
+exports[`a public repository's bundle holds the leaf, the log's entry, and the envelope 1`] = `
+{
+  "mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+  "verificationMaterial": {
+    "certificate": {
+      "rawBytes": "MIICEDCCAbagAwIBAgIUOAStM0bKYEw077OaSZKAGzJ0AukwCgYIKoZIzj0EAwIwMzEbMBkGA1UECgwSc2x1aWNlLWFjdGlvbiB0ZXN0MRQwEgYDVQQDDAthIHRlc3Qgcm9vdDAeFw0yNjEyMTYxNzQ2MDlaFw0zNjEyMTMxNzQ2MDlaMB0xGzAZBgNVBAoMEnNsdWljZS1hY3Rpb24gdGVzdDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABON3WQA5V8RCPp87x/64YFAjPrIcIs9P5X2lYerp9UX5rFAfjphX9BhA/Yflpcn02uGt4YQ3yJccHYQWn/a0bM6jgb0wgbowUwYDVR0RBEwwSoZIaHR0cHM6Ly9naXRodWIuY29tL2FjbWUvd2ViLy5naXRodWIvd29ya2Zsb3dzL3NsdWljZS55bWxAcmVmcy9oZWFkcy9tYWluMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAdBgNVHQ4EFgQUgCiYLrkw4uqxSxYuF2mdLkceDVMwHwYDVR0jBBgwFoAUloErXQ/izlvbS8rKark1I1ug9kYwCgYIKoZIzj0EAwIDSAAwRQIgZxV+l6tFsHuJWOuLYcWBKCi5bC+7d6HfIS19IZ+IkzMCIQDWtCUipch5m2qdoZHSeHRy9miJRuZfcKMu+s4x/p/8tQ=="
+    },
+    "tlogEntries": [
+      {
+        "logIndex": "712345678",
+        "logId": {
+          "keyId": "wNI9atQGlz+VWfO6LRygH4QUfY/8W4RFwiT5i5WRgB0="
+        },
+        "kindVersion": {
+          "kind": "dsse",
+          "version": "0.0.1"
+        },
+        "integratedTime": "1765900000",
+        "inclusionPromise": {
+          "signedEntryTimestamp": "TUVZQ0lRRA=="
+        },
+        "inclusionProof": {
+          "logIndex": "590123455",
+          "rootHash": "zMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMw=",
+          "treeSize": "590123456",
+          "hashes": [
+            "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=",
+            "u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7s="
+          ],
+          "checkpoint": {
+            "envelope": "rekor.sigstore.dev - 1193050959916656506\\n590123456\\nq0x7Zu1ty3SZD3fsJTBXyHVZo3KXHPSoaBmAWrbgjjc=\\n\\n— rekor.sigstore.dev wNI9ajBFAiEA\\n"
+          }
+        },
+        "canonicalizedBody": "eyJhcGlWZXJzaW9uIjoiMC4wLjEiLCJraW5kIjoiZHNzZSIsInNwZWMiOnsiZW52ZWxvcGVIYXNoIjp7ImFsZ29yaXRobSI6InNoYTI1NiIsInZhbHVlIjoiZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZSJ9LCJwYXlsb2FkSGFzaCI6eyJhbGdvcml0aG0iOiJzaGEyNTYiLCJ2YWx1ZSI6ImZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYifSwic2lnbmF0dXJlcyI6W3sic2lnbmF0dXJlIjoiYzJsbmJtRjBkWEpsIiwidmVyaWZpZXIiOiJMUzB0TFMxQ1JVZEpUaUJEUlZKVVNVWkpRMEZVUlMwdExTMHRDazFKU1VORlJFTkRRV0poWjBGM1NVSkJaMGxWVDBGVGRFMHdZa3RaUlhjd056ZFBZVk5hUzBGSGVrb3dRWFZyZDBObldVbExiMXBKZW1vd1JVRjNTWGNLVFhwRllrMUNhMGRCTVZWRlEyZDNVMk15ZURGaFYwNXNURmRHYW1SSGJIWmlhVUl3V2xoT01FMVNVWGRGWjFsRVZsRlJSRVJCZEdoSlNGSnNZek5SWndwamJUbDJaRVJCWlVaM01IbE9ha1Y1VFZSWmVFNTZVVEpOUkd4aFJuY3dlazVxUlhsTlZFMTRUbnBSTWsxRWJHRk5RakI0UjNwQldrSm5UbFpDUVc5TkNrVnVUbk5rVjJ4cVdsTXhhRmt6VW5CaU1qUm5aRWRXZW1SRVFscE5RazFIUW5seFIxTk5ORGxCWjBWSFEwTnhSMU5OTkRsQmQwVklRVEJKUVVKUFRqTUtWMUZCTlZZNFVrTlFjRGczZUM4Mk5GbEdRV3BRY2tsalNYTTVVRFZZTW14WlpYSndPVlZZTlhKR1FXWnFjR2hZT1VKb1FTOVpabXh3WTI0d01uVkhkQW8wV1ZFemVVcGpZMGhaVVZkdUwyRXdZazAyYW1kaU1IZG5ZbTkzVlhkWlJGWlNNRkpDUlhkM1UyOWFTV0ZJVWpCalNFMDJUSGs1Ym1GWVVtOWtWMGwxQ2xreU9YUk1Na1pxWWxkVmRtUXlWbWxNZVRWdVlWaFNiMlJYU1haa01qbDVZVEphYzJJelpIcE1NMDV6WkZkc2FscFROVFZpVjNoQlkyMVdiV041T1c4S1dsZEdhMk41T1hSWlYyeDFUVUUwUjBFeFZXUkVkMFZDTDNkUlJVRjNTVWhuUkVGVVFtZE9Wa2hUVlVWRVJFRkxRbWRuY2tKblJVWkNVV05FUVhwQlpBcENaMDVXU0ZFMFJVWm5VVlZuUTJsWlRISnJkelIxY1hoVGVGbDFSakp0WkV4clkyVkVWazEzU0hkWlJGWlNNR3BDUW1kM1JtOUJWV3h2UlhKWVVTOXBDbnBzZG1KVE9ISkxZWEpyTVVreGRXYzVhMWwzUTJkWlNVdHZXa2w2YWpCRlFYZEpSRk5CUVhkU1VVbG5XbmhXSzJ3MmRFWnpTSFZLVjA5MVRGbGpWMElLUzBOcE5XSkRLemRrTmtobVNWTXhPVWxhSzBscmVrMURTVkZFVjNSRFZXbHdZMmcxYlRKeFpHOWFTRk5sU0ZKNU9XMXBTbEoxV21aalMwMTFLM00wZUFvdmNDODRkRkU5UFFvdExTMHRMVVZPUkNCRFJWSlVTVVpKUTBGVVJTMHRMUzB0Q2c9PSJ9XX19"
+      }
+    ],
+    "timestampVerificationData": {
+      "rfc3161Timestamps": []
+    }
+  },
+  "dsseEnvelope": {
+    "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoiY2xpOmJ1aWxkIiwiZGlnZXN0Ijp7InNoYTI1NiI6IjQ0NTc1Y2Y1YjI4NTEyZDc1NjQ0YmY1NGE1MTdkY2VmMzA0ZmY4MDlmZDUxMTc0NzYyMWI0ZDY0ZjE5YWFjNjYifX0seyJuYW1lIjoiY2xpOnRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiOWY4NmQwODE4ODRjN2Q2NTlhMmZlYWEwYzU1YWQwMTVhM2JmNGYxYjJiMGI4MjJjZDE1ZDZjMTViMGYwMGEwOCJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2FnZW50cGxvdC5naXRodWIuaW8vc2x1aWNlL3J1bi92MSIsInByZWRpY2F0ZSI6eyJydW4iOnsiY2xhaW0iOiJwb29sL2dpdGh1Yi80IiwiYnJhbmNoIjoibWFpbiJ9LCJyZXN1bHRzIjpbeyJ0YXNrIjoiY2xpOmJ1aWxkIiwib3V0Y29tZSI6InBhc3MifV19fQ==",
+    "payloadType": "application/vnd.in-toto+json",
+    "signatures": [
+      {
+        "sig": "YSBmaXhlZCBzaWduYXR1cmU=",
+        "keyid": ""
+      }
+    ]
+  }
+}
+`;
+
+exports[`the certificate request proves possession over the token's sub 1`] = `
+{
+  "credentials": {
+    "oidcIdentityToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3Rva2VuLmFjdGlvbnMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwiYXVkIjoic2lnc3RvcmUiLCJzdWIiOiJyZXBvOmFjbWUvd2ViOnJlZjpyZWZzL2hlYWRzL21haW4iLCJyZXBvc2l0b3J5IjoiYWNtZS93ZWIiLCJ3b3JrZmxvd19yZWYiOiJhY21lL3dlYi8uZ2l0aHViL3dvcmtmbG93cy9zbHVpY2UueW1sQHJlZnMvaGVhZHMvbWFpbiJ9.c2lnbmF0dXJl"
+  },
+  "publicKeyRequest": {
+    "publicKey": {
+      "algorithm": "ECDSA",
+      "content": "-----BEGIN PUBLIC KEY-----\\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE43dZADlXxEI+nzvH/rhgUCM+shwi\\nz0/lfaVh6un1RfmsUB+OmFf0GED9h+WlyfTa4a3hhDfIlxwdhBaf9rRszg==\\n-----END PUBLIC KEY-----\\n"
+    },
+    "proofOfPossession": "YSBwcm9vZg=="
+  }
+}
+`;
+
+exports[`the log entry request is a dsse entry of the envelope, verified by the leaf 1`] = `
+{
+  "apiVersion": "0.0.1",
+  "kind": "dsse",
+  "spec": {
+    "proposedContent": {
+      "envelope": "{\\"payload\\":\\"eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoiY2xpOmJ1aWxkIiwiZGlnZXN0Ijp7InNoYTI1NiI6IjQ0NTc1Y2Y1YjI4NTEyZDc1NjQ0YmY1NGE1MTdkY2VmMzA0ZmY4MDlmZDUxMTc0NzYyMWI0ZDY0ZjE5YWFjNjYifX0seyJuYW1lIjoiY2xpOnRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiOWY4NmQwODE4ODRjN2Q2NTlhMmZlYWEwYzU1YWQwMTVhM2JmNGYxYjJiMGI4MjJjZDE1ZDZjMTViMGYwMGEwOCJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2FnZW50cGxvdC5naXRodWIuaW8vc2x1aWNlL3J1bi92MSIsInByZWRpY2F0ZSI6eyJydW4iOnsiY2xhaW0iOiJwb29sL2dpdGh1Yi80IiwiYnJhbmNoIjoibWFpbiJ9LCJyZXN1bHRzIjpbeyJ0YXNrIjoiY2xpOmJ1aWxkIiwib3V0Y29tZSI6InBhc3MifV19fQ==\\",\\"payloadType\\":\\"application/vnd.in-toto+json\\",\\"signatures\\":[{\\"sig\\":\\"YSBmaXhlZCBzaWduYXR1cmU=\\",\\"keyid\\":\\"\\"}]}",
+      "verifiers": [
+        "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUNFRENDQWJhZ0F3SUJBZ0lVT0FTdE0wYktZRXcwNzdPYVNaS0FHekowQXVrd0NnWUlLb1pJemowRUF3SXcKTXpFYk1Ca0dBMVVFQ2d3U2MyeDFhV05sTFdGamRHbHZiaUIwWlhOME1SUXdFZ1lEVlFRRERBdGhJSFJsYzNRZwpjbTl2ZERBZUZ3MHlOakV5TVRZeE56UTJNRGxhRncwek5qRXlNVE14TnpRMk1EbGFNQjB4R3pBWkJnTlZCQW9NCkVuTnNkV2xqWlMxaFkzUnBiMjRnZEdWemREQlpNQk1HQnlxR1NNNDlBZ0VHQ0NxR1NNNDlBd0VIQTBJQUJPTjMKV1FBNVY4UkNQcDg3eC82NFlGQWpQckljSXM5UDVYMmxZZXJwOVVYNXJGQWZqcGhYOUJoQS9ZZmxwY24wMnVHdAo0WVEzeUpjY0hZUVduL2EwYk02amdiMHdnYm93VXdZRFZSMFJCRXd3U29aSWFIUjBjSE02THk5bmFYUm9kV0l1ClkyOXRMMkZqYldVdmQyVmlMeTVuYVhSb2RXSXZkMjl5YTJac2IzZHpMM05zZFdsalpTNTViV3hBY21WbWN5OW8KWldGa2N5OXRZV2x1TUE0R0ExVWREd0VCL3dRRUF3SUhnREFUQmdOVkhTVUVEREFLQmdnckJnRUZCUWNEQXpBZApCZ05WSFE0RUZnUVVnQ2lZTHJrdzR1cXhTeFl1RjJtZExrY2VEVk13SHdZRFZSMGpCQmd3Rm9BVWxvRXJYUS9pCnpsdmJTOHJLYXJrMUkxdWc5a1l3Q2dZSUtvWkl6ajBFQXdJRFNBQXdSUUlnWnhWK2w2dEZzSHVKV091TFljV0IKS0NpNWJDKzdkNkhmSVMxOUlaK0lrek1DSVFEV3RDVWlwY2g1bTJxZG9aSFNlSFJ5OW1pSlJ1WmZjS011K3M0eAovcC84dFE9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg=="
+      ]
+    }
+  }
+}
+`;
+
+exports[`the log's answer becomes the bundle's entry, with its promise and its proof 1`] = `
+{
+  "logIndex": "712345678",
+  "logId": {
+    "keyId": "wNI9atQGlz+VWfO6LRygH4QUfY/8W4RFwiT5i5WRgB0="
+  },
+  "kindVersion": {
+    "kind": "dsse",
+    "version": "0.0.1"
+  },
+  "integratedTime": "1765900000",
+  "inclusionPromise": {
+    "signedEntryTimestamp": "TUVZQ0lRRA=="
+  },
+  "inclusionProof": {
+    "logIndex": "590123455",
+    "rootHash": "zMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMw=",
+    "treeSize": "590123456",
+    "hashes": [
+      "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=",
+      "u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7s="
+    ],
+    "checkpoint": {
+      "envelope": "rekor.sigstore.dev - 1193050959916656506\\n590123456\\nq0x7Zu1ty3SZD3fsJTBXyHVZo3KXHPSoaBmAWrbgjjc=\\n\\n— rekor.sigstore.dev wNI9ajBFAiEA\\n"
+    }
+  },
+  "canonicalizedBody": "eyJhcGlWZXJzaW9uIjoiMC4wLjEiLCJraW5kIjoiZHNzZSIsInNwZWMiOnsiZW52ZWxvcGVIYXNoIjp7ImFsZ29yaXRobSI6InNoYTI1NiIsInZhbHVlIjoiZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZSJ9LCJwYXlsb2FkSGFzaCI6eyJhbGdvcml0aG0iOiJzaGEyNTYiLCJ2YWx1ZSI6ImZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYifSwic2lnbmF0dXJlcyI6W3sic2lnbmF0dXJlIjoiYzJsbmJtRjBkWEpsIiwidmVyaWZpZXIiOiJMUzB0TFMxQ1JVZEpUaUJEUlZKVVNVWkpRMEZVUlMwdExTMHRDazFKU1VORlJFTkRRV0poWjBGM1NVSkJaMGxWVDBGVGRFMHdZa3RaUlhjd056ZFBZVk5hUzBGSGVrb3dRWFZyZDBObldVbExiMXBKZW1vd1JVRjNTWGNLVFhwRllrMUNhMGRCTVZWRlEyZDNVMk15ZURGaFYwNXNURmRHYW1SSGJIWmlhVUl3V2xoT01FMVNVWGRGWjFsRVZsRlJSRVJCZEdoSlNGSnNZek5SWndwamJUbDJaRVJCWlVaM01IbE9ha1Y1VFZSWmVFNTZVVEpOUkd4aFJuY3dlazVxUlhsTlZFMTRUbnBSTWsxRWJHRk5RakI0UjNwQldrSm5UbFpDUVc5TkNrVnVUbk5rVjJ4cVdsTXhhRmt6VW5CaU1qUm5aRWRXZW1SRVFscE5RazFIUW5seFIxTk5ORGxCWjBWSFEwTnhSMU5OTkRsQmQwVklRVEJKUVVKUFRqTUtWMUZCTlZZNFVrTlFjRGczZUM4Mk5GbEdRV3BRY2tsalNYTTVVRFZZTW14WlpYSndPVlZZTlhKR1FXWnFjR2hZT1VKb1FTOVpabXh3WTI0d01uVkhkQW8wV1ZFemVVcGpZMGhaVVZkdUwyRXdZazAyYW1kaU1IZG5ZbTkzVlhkWlJGWlNNRkpDUlhkM1UyOWFTV0ZJVWpCalNFMDJUSGs1Ym1GWVVtOWtWMGwxQ2xreU9YUk1Na1pxWWxkVmRtUXlWbWxNZVRWdVlWaFNiMlJYU1haa01qbDVZVEphYzJJelpIcE1NMDV6WkZkc2FscFROVFZpVjNoQlkyMVdiV041T1c4S1dsZEdhMk41T1hSWlYyeDFUVUUwUjBFeFZXUkVkMFZDTDNkUlJVRjNTVWhuUkVGVVFtZE9Wa2hUVlVWRVJFRkxRbWRuY2tKblJVWkNVV05FUVhwQlpBcENaMDVXU0ZFMFJVWm5VVlZuUTJsWlRISnJkelIxY1hoVGVGbDFSakp0WkV4clkyVkVWazEzU0hkWlJGWlNNR3BDUW1kM1JtOUJWV3h2UlhKWVVTOXBDbnBzZG1KVE9ISkxZWEpyTVVreGRXYzVhMWwzUTJkWlNVdHZXa2w2YWpCRlFYZEpSRk5CUVhkU1VVbG5XbmhXSzJ3MmRFWnpTSFZLVjA5MVRGbGpWMElLUzBOcE5XSkRLemRrTmtobVNWTXhPVWxhSzBscmVrMURTVkZFVjNSRFZXbHdZMmcxYlRKeFpHOWFTRk5sU0ZKNU9XMXBTbEoxV21aalMwMTFLM00wZUFvdmNDODRkRkU5UFFvdExTMHRMVVZPUkNCRFJWSlVTVVpKUTBGVVJTMHRMUzB0Q2c9PSJ9XX19"
+}
+`;
+
+exports[`the statement holds sluice job sign's subjects, predicate type and predicate 1`] = `
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "cli:build",
+      "digest": {
+        "sha256": "44575cf5b28512d75644bf54a517dcef304ff809fd511747621b4d64f19aac66"
+      }
+    },
+    {
+      "name": "cli:test",
+      "digest": {
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      }
+    }
+  ],
+  "predicateType": "https://agentplot.github.io/sluice/run/v1",
+  "predicate": {
+    "run": {
+      "claim": "pool/github/4",
+      "branch": "main"
+    },
+    "results": [
+      {
+        "task": "cli:build",
+        "outcome": "pass"
+      }
+    ]
+  }
+}
+`;
+
+exports[`the timestamp request is the SHA-256 of the envelope's signature 1`] = `
+{
+  "artifactHash": "KZxNsClO1MGsJUHRSpZvHy2FkqCUcLw2jolpJPLLJ0E=",
+  "hashAlgorithm": "sha256"
+}
+`;

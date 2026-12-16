@@ -1,0 +1,139 @@
+exports[`the setups' pins' table of wrong cases 1`] = `
+{
+  "case": "a-digest-that-is-no-sha-256",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.assets.proto_cli-aarch64-apple-darwin.tar.xz is not a SHA-256 of 64 lowercase hexadecimal digits: \\"sha256:8bfde4c8\\""
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 10`] = `
+{
+  "case": "no-macos-archive",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.assets names no SHA-256 of proto_cli-aarch64-apple-darwin.tar.xz"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 11`] = `
+{
+  "case": "no-proto",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto is not an object: missing"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 12`] = `
+{
+  "case": "no-version",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.version is not a version <x.y.z>: missing"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 13`] = `
+{
+  "case": "not-json",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json is not JSON: Expected double-quoted property name in JSON at position 32 (line 2 column 1)"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 14`] = `
+{
+  "case": "proto-a-string",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto is not an object: \\"0.63.1\\""
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 2`] = `
+{
+  "case": "a-list",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json is not a JSON object"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 3`] = `
+{
+  "case": "a-musl-archive-for-x64",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.assets names no SHA-256 of proto_cli-x86_64-unknown-linux-gnu.tar.xz"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 4`] = `
+{
+  "case": "a-version-named-as-its-tag",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.version is not a version <x.y.z>: \\"v0.63.1\\""
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 5`] = `
+{
+  "case": "a-version-of-latest",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.version is not a version <x.y.z>: \\"latest\\""
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 6`] = `
+{
+  "case": "a-version-that-is-a-number",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.version is not a version <x.y.z>: 0.63"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 7`] = `
+{
+  "case": "assets-a-list",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.assets is not an object: [\\"f4712f107ab31403ca3454e3cefcc96433f8970dbedc3cb310624ca537a64ea0\\",\\"8809a83ebd818aeb34d9144a55c1726dd959212bc745ed9c6c0f9367a153893b\\",\\"8bfde4c862381eeb6e82d0858bb6215732cbd1e384e4eae45da8fa08095e0ffd\\"]"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 8`] = `
+{
+  "case": "no-arm64-linux-archive",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.assets names no SHA-256 of proto_cli-aarch64-unknown-linux-gnu.tar.xz"
+  }
+}
+`;
+
+exports[`the setups' pins' table of wrong cases 9`] = `
+{
+  "case": "no-assets",
+  "answer": {
+    "ok": false,
+    "words": "action/setups.json's proto.assets is not an object: missing"
+  }
+}
+`;

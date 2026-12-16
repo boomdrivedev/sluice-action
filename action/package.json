@@ -1,0 +1,11 @@
+{
+  "name": "sluice-action",
+  "private": true,
+  "type": "module",
+  "description": "Run a sluice pool's claimed run on GitHub's runner, and sign it with the workflow's own identity.",
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2",
+    "yaml": "2.9.1"
+  }
+}
