@@ -1,0 +1,27 @@
+name: Sluice Checks
+description: Run a sluice pool's claimed run, or a pull request's head, on GitHub's runner, and release its checkout.
+author: boomdrivedev
+branding:
+  icon: git-merge
+  color: blue
+
+# A dispatch names its claim and branch, and a pull request its head and
+# base: the action reads them from the event, not from these inputs.
+inputs:
+  system:
+    description: On a pull request, the system the head runs as, as the policy names it, such as linux-x64. Empty on a dispatch, whose claim names its system.
+    required: false
+    default: ''
+  token:
+    description: The token the action's clone of the repository, and sluice's fetches from it, are authorized with.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  checkout:
+    description: The checkout the checks ran in, which the job's later steps run in and the post step releases; empty where the run kept none.
+
+runs:
+  using: node24
+  main: action/src/main.ts
+  post: action/src/post.ts
