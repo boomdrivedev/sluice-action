@@ -17,7 +17,7 @@ const checkoutPath = "/home/runner/work/_temp/sluice/places/main-4";
 const sluiceUrl =
   "https://github.com/boomdrivedev/sluice/releases/download/v0.135.0/sluice-x86_64-linux.tar.gz";
 const protoUrl =
-  "https://github.com/moonrepo/proto/releases/download/v0.63.1/proto_cli-x86_64-unknown-linux-gnu.tar.xz";
+  "https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz";
 
 const dispatchEvent = { inputs: { claim: "pool/github/4", branch: "main", system: "linux-x64" } };
 const pullRequestEvent = {
@@ -94,7 +94,7 @@ function runner(given: Runner = {}): FakeSystem {
     given.setups ??
       JSON.stringify({
         proto: {
-          version: "0.63.1",
+          version: "0.64.2",
           assets: {
             "proto_cli-x86_64-unknown-linux-gnu.tar.xz": proto,
             "proto_cli-aarch64-unknown-linux-gnu.tar.xz": proto,
@@ -110,7 +110,7 @@ function runner(given: Runner = {}): FakeSystem {
   );
   system.serve(
     "GET",
-    "https://github.com/moonrepo/proto/releases/download/v0.63.1/proto_cli-x86_64-unknown-linux-gnu.tar.xz",
+    "https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz",
     { status: 200, bytes: protoArchive },
   );
   system.programs.set("tar", () => ({ code: 0, stdout: "", stderr: "" }));
@@ -306,7 +306,7 @@ test("a pool that names no setup, whose proto archive is not the pin's, fails na
     setup: { code: 0, stdout: '{"pool":"github","setup":[]}\n', stderr: "" },
     setups: JSON.stringify({
       proto: {
-        version: "0.63.1",
+        version: "0.64.2",
         assets: {
           "proto_cli-x86_64-unknown-linux-gnu.tar.xz": "0".repeat(64),
           "proto_cli-aarch64-unknown-linux-gnu.tar.xz": "0".repeat(64),
@@ -318,7 +318,7 @@ test("a pool that names no setup, whose proto archive is not the pin's, fails na
   assert.equal(await checksRun(system), 1);
   assert.equal(
     system.printed.at(-1),
-    `::error::proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.63.1 has the SHA-256 ${sha256(protoArchive)} as downloaded, and action/setups.json names ${"0".repeat(64)}, so no proto is extracted`,
+    `::error::proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.64.2 has the SHA-256 ${sha256(protoArchive)} as downloaded, and action/setups.json names ${"0".repeat(64)}, so no proto is extracted`,
   );
   assert.deepEqual(
     sluiceRuns(system).map((each) => each.args[1]),

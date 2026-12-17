@@ -87,3 +87,18 @@ tasks:
       - '@group(manifest)'
       - '@group(pins)'
     tags: [check-fast]
+  # The live tier, which reads the network: run by hand, required by no
+  # gate, never cached and never run in CI. Each archive action/setups.json
+  # pins is checked against the bytes its release serves, and the pinned
+  # proto, installed as the checks action installs it, installs from a
+  # tree whose rust-toolchain.toml lists only clippy and rustfmt a Rust
+  # whose rustc and cargo run (pool-setup). It imports nothing from
+  # node_modules, so it depends on no install.
+  live-rust:
+    command: 'node scripts/live-rust.ts'
+    inputs:
+      - 'setups.json'
+      - '@group(sources)'
+      - '@group(pins)'
+    tags: [check-live]
+    options: {cache: false, runInCI: false}

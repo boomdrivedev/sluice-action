@@ -29,8 +29,10 @@ moves.
 Work lands on main only through sluice: work on a worktree branch and
 `sluice submit main`. Never push to main. sluice's gate on every branch
 requires `check-static` alone, each project's format, lint and typecheck:
-`devenv shell -- moon run ':#check-static'`. Run every repository tool
-through the shell, `devenv shell -- <command>`.
+`devenv shell -- moon run ':#check-static'`. A check that reads the
+network is in the live tier, tagged `check-live`, which you run by hand
+and no gate requires: `devenv shell -- moon run ':#check-live'`. Run every
+repository tool through the shell, `devenv shell -- <command>`.
 
 ## Commits
 
