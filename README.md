@@ -155,7 +155,7 @@ It runs in this order:
 2. It clones the repository into a folder of its own under `$RUNNER_TEMP`,
    at the run's commit, or the pull request's head.
 3. It runs `sluice job setup`, and installs each setup that the pool's
-   policy names.
+   policy names, or proto where it names none (below).
 4. It runs `sluice job run`. On a runner that GitHub hosts
    (`RUNNER_ENVIRONMENT` is `github-hosted`), it passes `--own-machine`,
    and on no other runner.
@@ -201,6 +201,12 @@ reads it. The action knows one setup:
 
 The action refuses any other setup, such as `nix` or `devenv`, before it
 downloads one, and no checks run.
+
+Where the pool names no setup, the action installs proto all the same,
+from the same pin, and says so in the step's log. sluice 0.133.0 refuses
+a pool's `setup` key, so a repository whose hosts run it cannot name
+proto for its pool. The release of the action that takes sluice's next
+release removes this, and a pool that needs proto then names it.
 
 ## The sign action
 

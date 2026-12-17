@@ -2,7 +2,8 @@
 // job setup` reads it from the branch's policy
 // (a-pool-names-the-setup-of-its-machines). The action knows proto alone,
 // and refuses any other setup, nix and devenv among them, before it
-// downloads one (pool-setup). proto is the release that action/setups.json
+// downloads one (pool-setup). A pool that names no setup gets proto too,
+// for now (unnamedSetup). proto is the release that action/setups.json
 // pins, its archive for the runner's machine extracted only once its
 // SHA-256 equals the pin's, into a proto home of the run's own. Only then
 // does the setup reach the job: PROTO_HOME by $GITHUB_ENV and proto's
@@ -39,6 +40,22 @@ export function checkSetups(names: readonly string[]): Checked<readonly Setup[]>
   }
   return accept(names.filter(isKnown));
 }
+
+/**
+ * The setup the action installs where the pool names none: proto. This
+ * departs from a-pool-names-the-setup-of-its-machines@0f8ba9b0548e, point
+ * 4, where such a pool takes the job's own environment, and from
+ * a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action@f003ba29d660,
+ * where the action installs no setup the policy does not name. deneb's sluice
+ * 0.133.0, which reads .config/sluice.toml on every landing, refuses a
+ * `setup` key under `[pools.<name>]`, so sluice's and timber's mains
+ * cannot name the proto their pools need; the person chose this on
+ * 2026-12-17. The commit that takes sluice's next release into
+ * action/release.json removes it, with the stuck release's cleanup
+ * (a-tools-workflows-run-its-release-or-a-stuck-releases-fix-build@dead0e25f435,
+ * point 7).
+ */
+export const unnamedSetup: readonly Setup[] = ["proto"];
 
 /** The address of a proto release's archive. */
 export function protoUrl(version: string, archive: string): string {
@@ -100,8 +117,9 @@ export async function installProto(
 
 /**
  * Installs each setup the pool names, in their order, refusing any the
- * action does not know before any download. Answers proto's home where
- * proto is installed.
+ * action does not know before any download, and, where the pool names
+ * none, the unnamed setup, saying so. Answers proto's home where proto is
+ * installed.
  */
 export async function installSetups(
   system: System,
@@ -111,10 +129,17 @@ export async function installSetups(
   home: string,
   env: Readonly<Record<string, string>>,
 ): Promise<Checked<string | undefined>> {
-  const setups = checkSetups(names);
-  if (!setups.ok) return setups;
+  const checked = checkSetups(names);
+  if (!checked.ok) return checked;
+  let setups = checked.value;
+  if (setups.length === 0) {
+    system.print(
+      `sluice job setup names no setup, so sluice-action installs ${unnamedSetup.join(", ")}`,
+    );
+    setups = unnamedSetup;
+  }
   let proto: string | undefined;
-  for (const setup of setups.value) {
+  for (const setup of setups) {
     if (setup === "proto") {
       const installed = await installProto(system, pins, machine, home, env);
       if (!installed.ok) return installed;

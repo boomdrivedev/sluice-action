@@ -99,8 +99,12 @@ test("a macOS runner downloads proto's macOS archive of the pinned release", asy
   );
 });
 
-test("a pool that names no setup downloads nothing and writes nothing", async () => {
+test("a pool that names no setup installs proto from the pinned digest, says so, and gives the job its home and folders", async () => {
   const system = runner();
+  system.serve("GET", `${proto}/proto_cli-x86_64-unknown-linux-gnu.tar.xz`, {
+    status: 200,
+    bytes: archive,
+  });
   const got = await installSetups(
     system,
     [],
@@ -109,8 +113,45 @@ test("a pool that names no setup downloads nothing and writes nothing", async ()
     "/t/run/proto",
     env,
   );
-  assert.deepEqual(got, { ok: true, value: undefined });
-  assert.deepEqual(system.acts, []);
+  assert.deepEqual(got, { ok: true, value: "/t/run/proto" });
+  assert.equal(
+    system.printed[0],
+    "sluice job setup names no setup, so sluice-action installs proto",
+  );
+  assert.deepEqual(
+    system.actsOf("request").map((each) => each.url),
+    [`${proto}/proto_cli-x86_64-unknown-linux-gnu.tar.xz`],
+  );
+  assert.deepEqual(
+    system.actsOf("run").map((run) => [run.program, run.args[1]]),
+    [["tar", "/t/run/proto/proto_cli-x86_64-unknown-linux-gnu.tar.xz"]],
+  );
+  assert.match(system.text("/r/env") ?? "", /^PROTO_HOME<<(.+)\n\/t\/run\/proto\n\1\n$/);
+  assert.equal(system.text("/r/path"), "/t/run/proto/bin\n/t/run/proto/shims\n");
+});
+
+test("a pool that names no setup, whose proto archive's digest differs, is refused naming both, and nothing is extracted", async () => {
+  const system = runner();
+  const replaced = new TextEncoder().encode("another archive");
+  system.serve("GET", `${proto}/proto_cli-x86_64-unknown-linux-gnu.tar.xz`, {
+    status: 200,
+    bytes: replaced,
+  });
+  const pinned = sha256(archive);
+  const got = await installSetups(
+    system,
+    [],
+    pins(pinned),
+    machine("Linux", "X64"),
+    "/t/run/proto",
+    env,
+  );
+  assert.deepEqual(got, {
+    ok: false,
+    words: `proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.63.1 has the SHA-256 ${sha256(replaced)} as downloaded, and action/setups.json names ${pinned}, so no proto is extracted`,
+  });
+  assert.deepEqual(system.actsOf("run"), []);
+  assert.deepEqual(system.actsOf("append"), []);
 });
 
 test("a pool that names devenv is refused, naming devenv and proto, before any download", async () => {

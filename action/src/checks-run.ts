@@ -3,7 +3,8 @@
 // process: the event, the inputs, both pins and the runner's machine, in
 // that order, then what the runner gives the step. Then the run's folder,
 // the token's mask, the pinned sluice and the action's own clone; `sluice
-// job setup` and each setup it names; and `sluice job run`, on the run's
+// job setup` and each setup it names, or proto where it names none (see
+// unnamedSetup); and `sluice job run`, on the run's
 // own machine where a runner GitHub hosts it, with the step's signals
 // passed on. Its checkout reaches the job's later steps as the output
 // checkout and SLUICE_CHECKOUT, whatever sluice's exit. The post step
