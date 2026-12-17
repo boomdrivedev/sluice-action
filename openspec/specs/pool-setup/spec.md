@@ -60,8 +60,8 @@ the step naming the archive and both digests or the answer.
 
 #### Scenario: An X64 runner
 
-- **WHEN** `action/setups.json` pins proto `0.63.1`, and the runner is Linux on X64
-- **THEN** the action downloads `https://github.com/moonrepo/proto/releases/download/v0.63.1/proto_cli-x86_64-unknown-linux-gnu.tar.xz`, and extracts proto only once its digest is the pin's
+- **WHEN** `action/setups.json` pins proto `0.64.2`, and the runner is Linux on X64
+- **THEN** the action downloads `https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz`, and extracts proto only once its digest is the pin's
 
 #### Scenario: A macOS runner
 
@@ -145,8 +145,8 @@ while deneb's sluice 0.133.0 refuses a pool's `setup` key.
 
 #### Scenario: A claimed run's pool that names no setup
 
-- **WHEN** `sluice job setup --claim pool/github/4 --branch main --json` prints `{"pool":"github","setup":[]}`, `action/setups.json` pins proto `0.63.1`, and the runner is Linux on X64
-- **THEN** the step's log says that `sluice job setup` names no setup and that sluice-action installs proto, the action downloads `proto_cli-x86_64-unknown-linux-gnu.tar.xz` of proto `0.63.1` and extracts it only once its digest is the pin's, and `sluice job run` runs with the run's `PROTO_HOME` and proto's `shims` and `bin` on its `PATH`
+- **WHEN** `sluice job setup --claim pool/github/4 --branch main --json` prints `{"pool":"github","setup":[]}`, `action/setups.json` pins proto `0.64.2`, and the runner is Linux on X64
+- **THEN** the step's log says that `sluice job setup` names no setup and that sluice-action installs proto, the action downloads `proto_cli-x86_64-unknown-linux-gnu.tar.xz` of proto `0.64.2` and extracts it only once its digest is the pin's, and `sluice job run` runs with the run's `PROTO_HOME` and proto's `shims` and `bin` on its `PATH`
 
 #### Scenario: The release after a run under the default
 
@@ -162,3 +162,34 @@ while deneb's sluice 0.133.0 refuses a pool's `setup` key.
 
 - **WHEN** `sluice job setup` exits 1, or prints `{"pool":"github"}` with no setup
 - **THEN** the step fails as before, no proto is downloaded, and no checks run
+
+### Requirement: The pinned proto installs a Rust with rustc and cargo
+
+`action/setups.json` SHALL pin a proto release whose Rust plugin installs
+rustc and cargo where the tree's `rust-toolchain.toml` lists only
+components: proto 0.64.2 or later, whose plugin is rust_tool 0.14.1 or
+later.
+
+#### Scenario: A tree whose rust-toolchain.toml lists only clippy and rustfmt
+
+- **WHEN** a pool's run installs proto `0.64.2` from the pin, and sluice's equipping runs `proto install --config-mode upwards` in a tree whose `.prototools` pins rust `1.99.1` and whose `rust-toolchain.toml` names the channel `1.99.1`, the components `clippy` and `rustfmt` and the profile `minimal`
+- **THEN** `rustc --version` answers `rustc 1.99.1` and `cargo --version` answers `cargo 1.99.1` in that tree
+
+### Requirement: A live check proves the pinned proto's Rust
+
+The task `action:live-rust`, tagged `check-live`, SHALL check each pinned
+archive's SHA-256 against the bytes its release serves, install the
+host's archive as the checks action does, and run `proto install
+--config-mode upwards` in such a tree, in a `HOME`, `PROTO_HOME`,
+`RUSTUP_HOME` and `CARGO_HOME` of its own with no Rust of the host on
+`PATH`. It reads the network, so no gate SHALL require it.
+
+#### Scenario: The pin of proto 0.64.2
+
+- **WHEN** `action:live-rust` runs on a macOS ARM64 host with proto `0.64.2` pinned
+- **THEN** each archive's digest is the pin's, the toolchain `1.99.1-aarch64-apple-darwin` holds `rustc` and `cargo`, both answer `1.99.1`, and the check passes
+
+#### Scenario: A proto whose Rust plugin installs no rustc
+
+- **WHEN** `action:live-rust` runs with proto `0.63.1` pinned
+- **THEN** the check fails, naming proto `0.63.1` and the toolchain `1.99.1-<host>` with no rustc
