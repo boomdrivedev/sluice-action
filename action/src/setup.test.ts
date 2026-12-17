@@ -1,19 +1,20 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { sha256 } from "./install.ts";
-import { machineFor } from "./machine.ts";
+import { machineFor, machines } from "./machine.ts";
 import { checkSetups, installSetups } from "./setup.ts";
-import type { SetupPins } from "./setups.ts";
+import { readSetups, type SetupPins, setupsFile } from "./setups.ts";
 import { FakeSystem } from "./system.fake.ts";
 
 const archive = new TextEncoder().encode("proto's archive");
 const env = { PATH: "/usr/bin:/bin" };
-const proto = "https://github.com/moonrepo/proto/releases/download/v0.63.1";
+const proto = "https://github.com/moonrepo/proto/releases/download/v0.64.2";
 
 function pins(digest: string): SetupPins {
   return {
     proto: {
-      version: "0.63.1",
+      version: "0.64.2",
       assets: {
         "proto_cli-x86_64-unknown-linux-gnu.tar.xz": digest,
         "proto_cli-aarch64-unknown-linux-gnu.tar.xz": digest,
@@ -148,7 +149,7 @@ test("a pool that names no setup, whose proto archive's digest differs, is refus
   );
   assert.deepEqual(got, {
     ok: false,
-    words: `proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.63.1 has the SHA-256 ${sha256(replaced)} as downloaded, and action/setups.json names ${pinned}, so no proto is extracted`,
+    words: `proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.64.2 has the SHA-256 ${sha256(replaced)} as downloaded, and action/setups.json names ${pinned}, so no proto is extracted`,
   });
   assert.deepEqual(system.actsOf("run"), []);
   assert.deepEqual(system.actsOf("append"), []);
@@ -195,12 +196,50 @@ test("a proto archive whose digest differs is refused, naming both, and the runn
   );
   assert.deepEqual(got, {
     ok: false,
-    words: `proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.63.1 has the SHA-256 ${sha256(replaced)} as downloaded, and action/setups.json names ${pinned}, so no proto is extracted`,
+    words: `proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.64.2 has the SHA-256 ${sha256(replaced)} as downloaded, and action/setups.json names ${pinned}, so no proto is extracted`,
   });
   assert.deepEqual(system.actsOf("run"), []);
   assert.deepEqual(system.actsOf("append"), []);
   assert.equal(system.text("/r/env"), undefined);
   assert.equal(system.text("/r/path"), undefined);
+});
+
+// The tree's own pin, proto 0.64.2: each archive's SHA-256 as the
+// release's sha256.sum names it, and as action:live-rust checks it against
+// the bytes the release serves.
+const pinned064 = {
+  "proto_cli-x86_64-unknown-linux-gnu.tar.xz":
+    "2148571ecd36f85fb76a671515dccd73d187cc628c487d987b27f645d964c8a2",
+  "proto_cli-aarch64-unknown-linux-gnu.tar.xz":
+    "9259e0b72944ab1780fcbe9149dc806865e85b857e83332d7e8442e0f5409aa1",
+  "proto_cli-aarch64-apple-darwin.tar.xz":
+    "5bbcae319320c61aecf4a3a2f448b30e86b239ba4bca256677262048846e1fab",
+};
+
+test("on each machine, the tree's pin downloads that machine's archive of proto 0.64.2, and refuses other bytes naming its digest before any extraction", async () => {
+  const read = readSetups(readFileSync(setupsFile, "utf8"));
+  assert.ok(read.ok);
+  for (const each of machines) {
+    const system = runner();
+    const url = `${proto}/${each.proto}`;
+    system.serve("GET", url, { status: 200, bytes: archive });
+    const got = await installSetups(system, ["proto"], read.value, each, "/t/run/proto", env);
+    assert.deepEqual(
+      got,
+      {
+        ok: false,
+        words: `${each.proto} of proto 0.64.2 has the SHA-256 ${sha256(archive)} as downloaded, and action/setups.json names ${pinned064[each.proto]}, so no proto is extracted`,
+      },
+      `${each.system} on ${each.arch}`,
+    );
+    assert.deepEqual(
+      system.actsOf("request").map((request) => request.url),
+      [url],
+    );
+    assert.deepEqual(system.actsOf("write"), []);
+    assert.deepEqual(system.actsOf("run"), []);
+    assert.deepEqual(system.actsOf("append"), []);
+  }
 });
 
 test("a proto download that fails names the address and the answer, and writes nothing to the runner's files", async () => {

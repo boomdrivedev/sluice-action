@@ -1,10 +1,10 @@
 {
   "proto": {
-    "version": "0.63.1",
+    "version": "0.64.2",
     "assets": {
-      "proto_cli-x86_64-unknown-linux-gnu.tar.xz": "f4712f107ab31403ca3454e3cefcc96433f8970dbedc3cb310624ca537a64ea0",
-      "proto_cli-aarch64-unknown-linux-gnu.tar.xz": "8809a83ebd818aeb34d9144a55c1726dd959212bc745ed9c6c0f9367a153893b",
-      "proto_cli-aarch64-apple-darwin.tar.xz": "8bfde4c862381eeb6e82d0858bb6215732cbd1e384e4eae45da8fa08095e0ffd"
+      "proto_cli-x86_64-unknown-linux-gnu.tar.xz": "2148571ecd36f85fb76a671515dccd73d187cc628c487d987b27f645d964c8a2",
+      "proto_cli-aarch64-unknown-linux-gnu.tar.xz": "9259e0b72944ab1780fcbe9149dc806865e85b857e83332d7e8442e0f5409aa1",
+      "proto_cli-aarch64-apple-darwin.tar.xz": "5bbcae319320c61aecf4a3a2f448b30e86b239ba4bca256677262048846e1fab"
     }
   }
 }
