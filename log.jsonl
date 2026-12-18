@@ -1,0 +1,20 @@
+{"schema":"sluice/log@1","at":"2026-12-18T03:54:47Z","event":"submitted","id":7,"head":"086b7d5c7a04626f68e1698d2ed62b9806683642"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:54:48Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:54:51Z","event":"opened","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","run":0}
+{"schema":"sluice/log@1","at":"2026-12-18T03:54:51Z","event":"claimed","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:54:51Z","event":"testing","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","submissions":[7],"place":"sluice/try/bolt/sluice-actions-release-is-a-draft-with-its-notes/1"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:04Z","event":"running","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","run":0}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"ran","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","task":"action:lint","hash":"899c5f106107518e83248276b63488895fd50dbd0d091b28c6ad0f676d6ecbea","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"ran","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","task":"action:release","hash":"7227152dc130757a81647fbad950cf6dd67775047fd32101e924164a8ba0b304","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"ran","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","task":"action:typecheck","hash":"10b447a9b1020b11543b4583a5b7592055e5aa9deda19d34b238ffee2c6edaba","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"ran","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","task":"root:format","hash":"95861765d1b21d72a949891dfec11a6d135da542e850a9c8722061c7b5051b4a","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"ran","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","task":"root:lint","hash":"c25e3fb93238c157b0d95ba224084ef39a0269256860712876ce6c80265c0997","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"ran","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","task":"root:lint-actions","hash":"f85d8abed981ef03965b7baf25a4a4bfde1565bb9d9a16fb91449de12cf57bad","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"detail","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","detail":{"took_ms":1005,"estimate_ms":1436,"changed":["devenv.nix",".moon/workspace.yml","moon.yml",".github/workflows/timber.yml",".config/timber.toml","README.md"]}}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"ended","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","run":0}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"result","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:07Z","event":"landing","ids":[7],"from":"3217d4a7832c5a5e63489f9e8e9877a9ee6f0a1d","to":"2c9995a967628dfe5e680bd16124e05593697a34"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:11Z","event":"released","place":"sluice/try/bolt/sluice-actions-release-is-a-draft-with-its-notes/1"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:11Z","event":"closed","combination":"73c73a1775b2d1671101842ebfbdadf667c0e11d","run":0}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:14Z","event":"landed","ids":[7],"to":"2c9995a967628dfe5e680bd16124e05593697a34"}
+{"schema":"sluice/log@1","at":"2026-12-18T03:55:16Z","event":"pending","id":7,"notification":"7:landed","why":"no session recorded"}

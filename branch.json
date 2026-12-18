@@ -1,0 +1,24 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/sluice-actions-release-is-a-draft-with-its-notes",
+  "log": "sluice/log@1",
+  "base": "2c9995a967628dfe5e680bd16124e05593697a34",
+  "verified": true,
+  "covered_by": {
+    "at": "2c9995a967628dfe5e680bd16124e05593697a34",
+    "result": "passed",
+    "ran": 6,
+    "replayed": 0
+  },
+  "window": 2,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "2c9995a967628dfe5e680bd16124e05593697a34",
+  "made_from": "main",
+  "kept": "2026-12-18T03:55:16Z"
+}

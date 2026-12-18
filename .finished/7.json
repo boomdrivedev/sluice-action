@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 7,
+  "branch": "bolt/sluice-actions-release-is-a-draft-with-its-notes",
+  "head": "086b7d5c7a04626f68e1698d2ed62b9806683642",
+  "from": {
+    "agent": "chore/sluice-action-is-released-as-a-draft-by-timbers-github-release",
+    "worktree": "chore/sluice-action-is-released-as-a-draft-by-timbers-github-release",
+    "path": "/Users/chuck/.local/share/flume/places/4209b4dbe91c/chore--sluice-action-is-released-as-a-draft-by-timbers-github-release",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-18T03:54:47Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "73c73a1775b2d1671101842ebfbdadf667c0e11d",
+    "on": "3217d4a7832c5a5e63489f9e8e9877a9ee6f0a1d",
+    "submissions": [
+      7
+    ]
+  },
+  "result": "passed",
+  "landed_as": "2c9995a967628dfe5e680bd16124e05593697a34",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 18000,
+  "span": "00-b3a0bf1d80197a672ce946f158227db5-f0f154af6e86e308-01"
+}
