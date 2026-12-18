@@ -9,7 +9,8 @@
 # hand and no gate requires:
 #   check-fast    format, lint, typecheck and each project's tests
 # The projects and their tasks:
-#   root          format (treefmt) and lint (statix)
+#   root          format (treefmt), lint (statix) and lint-actions
+#                 (actionlint over the workflows)
 #   action        lint (Biome), typecheck (tsc), release (the pin of
 #                 sluice, check-release.ts), test (the unit tests) and
 #                 test-seam (the seam suite), and install (npm ci),
