@@ -122,17 +122,37 @@ own steps.
 
 ## Which commit a workflow names
 
-The action has no version yet. Until it has one, a workflow names the
-action at a commit of `main` by its full hash, in place of `@v1`:
+A workflow names each action by its major version tag, `@v1`. Until `v1`
+exists, it names the action at a commit of `main` by its full hash, in
+place of `@v1`:
 
 ```yaml
       - uses: boomdrivedev/sluice-action@<full commit hash of main>
 ```
 
 The sign action takes the same commit, as
-`boomdrivedev/sluice-action/sign@<full commit hash of main>`. The
-action's versions and tags come with timber's publish, in a later change.
-The first listing on GitHub's Marketplace is the owner's act.
+`boomdrivedev/sluice-action/sign@<full commit hash of main>`.
+
+## Versions and releases
+
+timber versions the action, by the policy `.config/timber.toml`, and no
+file of the tree carries a version:
+
+1. Each push of `main` runs `.github/workflows/timber.yml`, whose one step
+   is timber's action. Where the landing changed what a caller runs,
+   `action.yml`, `sign/action.yml` or `action/**`, timber's publish names
+   the action's next version from the conventional commits since the last
+   one, the first `1.0.0`, and tags the commit that `main` landed
+   `v<x.y.z>`. beta takes each version.
+2. A person moves stable to a version that beta took. stable's apply makes
+   the tag's GitHub release a draft, with the version's notes, and sets
+   `v<major>` to the version's commit.
+3. A maintainer publishes the draft from its page, with "Publish this
+   Action to the GitHub Marketplace" chosen, which lists it. No workflow
+   publishes a release.
+
+Each version's `action/release.json` names the sluice that it installs
+(below).
 
 ## The checks action
 

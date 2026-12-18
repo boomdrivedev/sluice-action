@@ -11,7 +11,8 @@
 #   check-live    the live tier, the checks that read the network, never
 #                 cached and never run in CI: action:live-rust
 # The projects and their tasks:
-#   root          format (treefmt) and lint (statix)
+#   root          format (treefmt), lint (statix) and lint-actions
+#                 (actionlint over the workflows)
 #   action        lint (Biome), typecheck (tsc), release (the pin of
 #                 sluice, check-release.ts), test (the unit tests) and
 #                 test-seam (the seam suite), live-rust (the pinned
