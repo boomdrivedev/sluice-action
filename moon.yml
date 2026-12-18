@@ -28,3 +28,11 @@ tasks:
     inputs: ['/devenv.nix', '/treefmt.nix', '/devenv.lock']
     tags: [check-fast, check-static]
     options: {runFromWorkspaceRoot: true}
+  # actionlint over the workflows, their keys and expressions, which
+  # yamlfmt only lays out, by the actionlint devenv.nix pins, as
+  # timber-action's root lints its own.
+  lint-actions:
+    command: 'actionlint'
+    inputs: ['/.github/workflows/**/*', '/devenv.nix', '/devenv.lock']
+    tags: [check-fast, check-static]
+    options: {runFromWorkspaceRoot: true}

@@ -80,7 +80,8 @@ let
   # The linters of the actions and their workflows, each in a task of its
   # own and none inside treefmt: Biome over the TypeScript and JSON by
   # biome.json, which treefmt.nix's Biome lays out by too, and actionlint
-  # over the README's workflows, checked by hand. nixpkgs' builds, pinned
+  # over .github/workflows, the root's lint-actions, and over the README's
+  # workflows, checked by hand. nixpkgs' builds, pinned
   # by devenv.lock and asserted to be these versions, as statix is.
   biome =
     assert pkgs.biome.version == "2.5.13";
@@ -115,7 +116,7 @@ in
     # The root's lint (moon.yml).
     statix
     # The action's lint (action/moon.yml), and actionlint over the
-    # README's workflows.
+    # workflows (moon.yml's lint-actions) and the README's.
     biome
     actionlint
   ];
