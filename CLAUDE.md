@@ -17,10 +17,16 @@ thing, in their code and their claims, and reconcile rather than diverge.
 
 ## Specs
 
-`openspec/specs/` changes only through an OpenSpec change: a proposal, a
-delta spec, and tasks, validated with `openspec validate --strict` and
-archived with `openspec archive`. Never edit a spec file directly.
-OpenSpec's skills and commands under `.claude/` are tracked as the
+A fix or a chore that changes what a spec in `openspec/specs/` states
+edits that spec's text in the same commit as the fix. It writes no
+OpenSpec change: no proposal, no design, no tasks and no archive. An
+OpenSpec change stays the way a change, new behavior designed as one,
+alters the specs: a proposal, a delta spec and tasks, validated with
+`openspec validate --strict` and archived with `openspec archive`. The
+person decided this on 2026-12-18, after a timber fix wrote a whole
+OpenSpec change for a version-rule fix: "It just seems ridiculous to
+write an OpenSpec change for what amounts to one tiny config version
+fix". OpenSpec's skills and commands under `.claude/` are tracked as the
 OpenSpec `devenv.nix` pins writes them, and written again when its pin
 moves.
 
