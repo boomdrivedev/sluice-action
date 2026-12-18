@@ -34,18 +34,12 @@ jobs:
       id-token: write
       packages: write
     steps:
-      # The stuck release's fix build
-      # (a-tools-workflows-run-its-release-or-a-stuck-releases-fix-build@dead0e25f435):
-      # timber-action's v1, v1.0.2, installs timber 0.18.0, whose
-      # github_release target refuses `draft`, so this step names
-      # timber-action's main at fabbb83, which installs timber's fix build
-      # timber-07afabc, checked by digest, and takes the input registry.
-      # timber 0.23.0's `timber init actions` writes the commit that the
-      # policy's [workflow] action names, or @v1, and no registry, which
-      # the action at fabbb83 refuses, so no key of the policy names the
-      # fix build. Once a release of timber-action runs this workflow,
-      # `timber init actions --force` writes the file again.
-      - uses: boomdrivedev/timber-action@fabbb83656819180dfba44bc2a50f23e4aa0e7ed
+      # timber-action's release, v1
+      # (a-tools-workflows-run-its-release-or-a-stuck-releases-fix-build@dead0e25f435),
+      # as `timber init actions` writes this line. The action at v1
+      # requires the input registry, which `timber init actions` does not
+      # write, so this step keeps it by hand.
+      - uses: boomdrivedev/timber-action@v1
         with:
           registry: ${{ vars.TIMBER_REGISTRY }}
           drive: ${{ vars.TIMBER_DRIVE }}
