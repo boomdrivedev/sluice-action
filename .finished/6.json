@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 6,
+  "branch": "main",
+  "head": "d295ab6d1ecbf1383492e84566e2746ad283103c",
+  "from": {
+    "agent": "fix/main--the-pools-proto-installs-rust-with-rustc-and-cargo",
+    "worktree": "pull/4",
+    "head": "fix/main--the-pools-proto-installs-rust-with-rustc-and-cargo"
+  },
+  "submitted": "2026-12-17T17:21:32Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "c14e8cb756efb7c3df6bbe740671ff7fc30bee76",
+    "on": "3217d4a7832c5a5e63489f9e8e9877a9ee6f0a1d",
+    "submissions": [
+      6
+    ]
+  },
+  "result": "passed",
+  "landed_as": "ae218a1a1987d3c624a27e5053c9cc7a3e5c6050",
+  "subject": "fix/main--the-pools-proto-installs-rust-with-rustc-and-cargo",
+  "under_test_ms": 19000,
+  "span": "00-00fe2bc84f8fe97cf80c1d81433059a8-cf6e830c434902c2-01"
+}

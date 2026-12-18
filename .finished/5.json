@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 5,
+  "branch": "main",
+  "head": "ffb81ac19db1fdd29c3a6857a01616ccdf60eacd",
+  "from": {
+    "agent": "fix/main--a-pool-that-names-no-setup-runs-under-proto",
+    "worktree": "pull/3",
+    "head": "fix/main--a-pool-that-names-no-setup-runs-under-proto"
+  },
+  "submitted": "2026-12-17T15:06:12Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "9640fc631992393e5896d96bea656ff1efcc7038",
+    "on": "2c563f47f00d7a7f4f3739b92ac2bcf679b6fb7b",
+    "submissions": [
+      5
+    ]
+  },
+  "result": "passed",
+  "landed_as": "3217d4a7832c5a5e63489f9e8e9877a9ee6f0a1d",
+  "subject": "fix/main--a-pool-that-names-no-setup-runs-under-proto",
+  "under_test_ms": 18000,
+  "span": "00-d5cac7a8c7374c6fa2fbc8c151e936ac-2e6fc5edf334b75d-01"
+}
