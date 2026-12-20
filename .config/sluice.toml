@@ -6,11 +6,11 @@
 # through afterthought-design and boomdrive-design: "We still want Crew,
 # Flume, and Sluice running but we do not want the slow tests running
 # anywhere." The check-fast tag stays on its tasks for agents and people
-# to run by hand. The checks run on deneb, and the policy names no pool:
-# none of them needs another system. main and the bolts live on GitHub:
-# every round fetches them from origin and forms on what it holds, and a
-# landing is a leased push as the host's [forge] app. crew makes each bolt
-# there with `sluice branch create`.
+# to run by hand. The checks run on deneb's hosts, as [place] says, and
+# the policy names no pool: none of them needs another system. main and
+# the bolts live on GitHub: every round fetches them from origin and forms
+# on what it holds, and a landing is a leased push as the host's [forge]
+# app. crew makes each bolt there with `sluice branch create`.
 [tests]
 runner = "moon"
 toolchain = ["devenv", "print-dev-env"]
@@ -22,6 +22,22 @@ toolchain = ["devenv", "print-dev-env"]
 [signers.sessions]
 ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
 
+# Where each check may run (a-policy-lists-where-a-check-may-run@45e88444965b).
+# The person, 2026-12-20: "Cheap on the host; Linux and heavy tests on
+# GitHub's pool". Every check of this tree is cheap: format, lint and
+# typecheck, and the action's unit and seam tests, which run on any
+# system. None needs Linux, none builds a binary, an archive or a site, and
+# the tree holds no Nix check. So each runs on the hosts, and deneb's
+# sluice holds every run to this table.
+[place]
+"#check-static" = ["hosts"]
+"#check-fast" = ["hosts"]
+
+# A bolt requires each output task that main requires, so a bolt's version
+# carries the files main's does
+# (a-bolts-merge-builds-the-same-files-as-a-merge-into-main@5ae057099787).
+# main requires none: the action runs its TypeScript as it is tagged, and
+# no check builds a file.
 [branches."bolt/*"]
 required = ["#check-static"]
 parallel = 2
