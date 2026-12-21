@@ -16,33 +16,52 @@ test("a dispatch's sign job signs its claimed run, of a public repository", () =
   });
 });
 
-test("a workflow_run of sluice-pr signs its head for its first pull request's base", () => {
+test("a workflow_run of sluice-pr names its head, and the branch and repository it is on", () => {
   const event = {
     workflow_run: {
       id: 41,
       name: "sluice-pr",
       head_sha: head,
-      pull_requests: [
-        { number: 7, base: { ref: "main" } },
-        { number: 8, base: { ref: "bolt/x" } },
-      ],
+      head_branch: "feature",
+      head_repository: { full_name: "acme/web" },
+      pull_requests: [{ number: 7, base: { ref: "main" } }],
     },
     repository: { visibility: "private" },
   };
   assert.deepEqual(readSignEvent("workflow_run", JSON.stringify(event)), {
     ok: true,
-    value: { kind: "workflow_run", run: "41", head, base: "main", visibility: "private" },
+    value: {
+      kind: "workflow_run",
+      run: "41",
+      head,
+      headBranch: "feature",
+      headRepository: "acme/web",
+      visibility: "private",
+    },
   });
 });
 
-test("a workflow_run that names no pull request, as a fork's, has no base", () => {
+test("a workflow_run whose pull request has closed, so that it names none, reads all the same", () => {
   const event = {
-    workflow_run: { id: 41, head_sha: head, pull_requests: [] },
+    workflow_run: {
+      id: 41,
+      head_sha: head,
+      head_branch: "feature",
+      head_repository: { full_name: "acme/web" },
+      pull_requests: [],
+    },
     repository: { visibility: "internal" },
   };
   assert.deepEqual(readSignEvent("workflow_run", JSON.stringify(event)), {
     ok: true,
-    value: { kind: "workflow_run", run: "41", head, base: undefined, visibility: "internal" },
+    value: {
+      kind: "workflow_run",
+      run: "41",
+      head,
+      headBranch: "feature",
+      headRepository: "acme/web",
+      visibility: "internal",
+    },
   });
 });
 

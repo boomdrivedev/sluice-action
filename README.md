@@ -65,6 +65,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
       id-token: write
       attestations: write
     steps:
@@ -115,6 +116,8 @@ own steps.
   from it. A job that names its permissions is granted no other.
 - `actions: read` lets the sign action read the checks job's report from
   the workflow run's artifacts.
+- `pull-requests: read` lets the sign action read GitHub's list of a
+  head commit's pull requests, which names the head's base.
 - `id-token: write` lets the sign action sign with the job's own
   identity. The checks job is granted no identity token.
 - `attestations: write` is granted by sluice's template, and the action
@@ -249,14 +252,19 @@ job's own identity:
 - A private or internal repository is signed through GitHub's own
   instance, with a timestamp from its timestamp authority.
 
-A workflow run of a pull request from a fork names no pull request, so
-the action signs nothing of it, says so and passes.
+A head's base comes from GitHub's list of the head commit's pull
+requests, which holds a closed pull request as well as an open one: the
+one base of those whose head is the run's head branch of its head
+repository. Where they name no base, or two, the step fails, saying so,
+and signs nothing. A head whose repository is not the workflow's own is
+a fork's, so the action signs nothing of it, says so and passes. Neither
+is read from an artifact, which the pull request's code could write.
 
 ### Inputs
 
 | Input | Default | What it is |
 |---|---|---|
-| `token` | `${{ github.token }}` | The token for the action's clone, and for its reads of the workflow runs' artifacts. It needs `actions: read`. |
+| `token` | `${{ github.token }}` | The token for the action's clone, for its reads of the workflow runs' artifacts, and for its read of a head commit's pull requests. It needs `actions: read` and `pull-requests: read`. |
 
 The sign action gives no output.
 

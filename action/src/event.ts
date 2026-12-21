@@ -5,7 +5,7 @@
 // for its base branch (claimed-run). An empty value counts as not named.
 
 import { accept, type Checked, refuse } from "./checked.ts";
-import { isCommit } from "./clone.ts";
+import { isCommit, isFullName } from "./clone.ts";
 
 /** What the checks action runs. */
 export type ChecksEvent =
@@ -135,8 +135,10 @@ export type SignEvent =
       readonly run: string;
       /** The head the triggering run ran. */
       readonly head: string;
-      /** Its first pull request's base branch; undefined where it names no pull request. */
-      readonly base: string | undefined;
+      /** The branch the head is on, in its head repository. */
+      readonly headBranch: string;
+      /** The repository the head is on, owner/name: another than the run's is a fork. */
+      readonly headRepository: string;
       readonly visibility: Visibility;
     };
 
@@ -153,7 +155,9 @@ function readVisibility(event: Json): Checked<Visibility> {
 /**
  * Reads what the sign action signs from the event's name and the event
  * file's text: a dispatch's claimed run, or a workflow_run's head on each
- * system, its base read from its first pull request (run-signing).
+ * system, with the branch and the repository GitHub names it on. The
+ * event's pull_requests are never read: GitHub empties them once the pull
+ * request closes, so the head's base comes from GitHub's API (pulls.ts).
  */
 export function readSignEvent(
   eventName: string | undefined,
@@ -185,19 +189,16 @@ export function readSignEvent(
       `the workflow run's head_sha is not a commit: ${JSON.stringify(run.head_sha) ?? "missing"}`,
     );
   }
-  const pulls = Array.isArray(run.pull_requests) ? run.pull_requests : [];
-  const first: unknown = pulls[0];
-  let base: string | undefined;
-  if (first !== undefined) {
-    const ref = eventWord(
-      isObject(first) && isObject(first.base) ? first.base.ref : undefined,
-      "the workflow run's first pull request's base",
+  const headBranch = eventWord(run.head_branch, "the workflow run's head_branch");
+  if (!headBranch.ok) return headBranch;
+  if (headBranch.value === undefined) {
+    return refuse("the workflow run names no head branch: its head_branch is empty");
+  }
+  const headRepository = isObject(run.head_repository) ? run.head_repository.full_name : undefined;
+  if (typeof headRepository !== "string" || !isFullName(headRepository)) {
+    return refuse(
+      `the workflow run's head_repository.full_name is not owner/name: ${JSON.stringify(headRepository) ?? "missing"}`,
     );
-    if (!ref.ok) return ref;
-    if (ref.value === undefined) {
-      return refuse("the workflow run's first pull request names no base branch");
-    }
-    base = ref.value;
   }
   const visibility = readVisibility(event.value);
   if (!visibility.ok) return visibility;
@@ -205,7 +206,8 @@ export function readSignEvent(
     kind: "workflow_run",
     run: String(run.id),
     head: run.head_sha,
-    base,
+    headBranch: headBranch.value,
+    headRepository,
     visibility: visibility.value,
   });
 }

@@ -10,15 +10,35 @@ exports[`the sign action's event's table of wrong cases 1`] = `
 
 exports[`the sign action's event's table of wrong cases 10`] = `
 {
-  "case": "a-run-whose-pull-request-has-no-base",
+  "case": "a-run-whose-id-is-text",
   "answer": {
     "ok": false,
-    "words": "the workflow run's first pull request names no base branch"
+    "words": "the workflow run's id is not a run's id: \\"41\\""
   }
 }
 `;
 
 exports[`the sign action's event's table of wrong cases 11`] = `
+{
+  "case": "a-run-with-no-head-branch",
+  "answer": {
+    "ok": false,
+    "words": "the workflow run names no head branch: its head_branch is empty"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 12`] = `
+{
+  "case": "a-run-with-no-head-repository",
+  "answer": {
+    "ok": false,
+    "words": "the workflow run's head_repository.full_name is not owner/name: missing"
+  }
+}
+`;
+
+exports[`the sign action's event's table of wrong cases 13`] = `
 {
   "case": "a-workflow-run-event-with-no-run",
   "answer": {
@@ -28,7 +48,7 @@ exports[`the sign action's event's table of wrong cases 11`] = `
 }
 `;
 
-exports[`the sign action's event's table of wrong cases 12`] = `
+exports[`the sign action's event's table of wrong cases 14`] = `
 {
   "case": "an-event-file-not-json",
   "answer": {
@@ -38,7 +58,7 @@ exports[`the sign action's event's table of wrong cases 12`] = `
 }
 `;
 
-exports[`the sign action's event's table of wrong cases 13`] = `
+exports[`the sign action's event's table of wrong cases 15`] = `
 {
   "case": "no-event-file",
   "answer": {
@@ -100,10 +120,10 @@ exports[`the sign action's event's table of wrong cases 6`] = `
 
 exports[`the sign action's event's table of wrong cases 7`] = `
 {
-  "case": "a-run-whose-base-is-a-flag",
+  "case": "a-run-whose-head-branch-is-a-flag",
   "answer": {
     "ok": false,
-    "words": "the workflow run's first pull request's base is not one word: it holds whitespace or a control character, or begins with -: \\"-main\\""
+    "words": "the workflow run's head_branch is not one word: it holds whitespace or a control character, or begins with -: \\"-feature\\""
   }
 }
 `;
@@ -120,10 +140,10 @@ exports[`the sign action's event's table of wrong cases 8`] = `
 
 exports[`the sign action's event's table of wrong cases 9`] = `
 {
-  "case": "a-run-whose-id-is-text",
+  "case": "a-run-whose-head-repository-is-not-owner-name",
   "answer": {
     "ok": false,
-    "words": "the workflow run's id is not a run's id: \\"41\\""
+    "words": "the workflow run's head_repository.full_name is not owner/name: \\"acme web\\""
   }
 }
 `;
