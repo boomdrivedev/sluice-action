@@ -3,24 +3,35 @@
 // each statement (a-launched-run-runs-in-one-job-and-is-signed-in-another):
 // every refusal comes before the first act, the event, the identity token
 // request, the input, the pin and the runner's machine, in that order;
-// then the folder, the token's mask, the pinned sluice and the clone with
-// the head fetched; then each run's report, downloaded from the workflow
-// run's artifacts; `sluice job sign` for each, which keeps only the keys
-// the tree bears out; and each statement that names a key signed keylessly
-// and left on the workflow run as sluice-signed, or
-// sluice-signed-<system> for a head. It writes no record and pushes
-// nothing (the-leading-host-records-a-pools-signed-result), and removes
-// its folder whatever came before.
+// then, for a head, a fork's head signed by nothing, and the head's base
+// read from GitHub's list of its commit's pull requests (pulls.ts), both
+// from GitHub's own data and never from an artifact; then the folder, the
+// token's mask, the pinned sluice and the clone with the head fetched;
+// then each run's report, downloaded from the workflow run's artifacts;
+// `sluice job sign` for each, which keeps only the keys the tree bears
+// out; and each statement that names a key signed keylessly and left on
+// the workflow run as sluice-signed, or sluice-signed-<system> for a head.
+// It writes no record and pushes nothing
+// (the-leading-host-records-a-pools-signed-result), and removes its folder
+// whatever came before.
 
 import { join } from "node:path";
 import { type Api, apiOf, downloadArtifact, findArtifacts, keepArtifact } from "./artifact.ts";
 import { accept, type Checked, refuse } from "./checked.ts";
-import { authorization, clone, clonePlan, isCommit, readRepository } from "./clone.ts";
+import {
+  authorization,
+  clone,
+  clonePlan,
+  isCommit,
+  readRepository,
+  sameRepository,
+} from "./clone.ts";
 import { eventWord, readIdentityRequest, readSignEvent, type SignEvent } from "./event.ts";
 import { checkRunner, makeRunFolder, type RunFolder } from "./folder.ts";
 import { readToken } from "./inputs.ts";
 import { exited, installSluice } from "./install.ts";
 import { machineFor } from "./machine.ts";
+import { readBase } from "./pulls.ts";
 import { readRelease, releaseFile } from "./release.ts";
 import { instanceFor, readSubjects, signStatement, statementOf } from "./sigstore.ts";
 import { signArgs, type Target } from "./sluice.ts";
@@ -40,11 +51,16 @@ interface ToSign {
   readonly signed: string;
 }
 
+/** What the action signs: the event, with a head's base as GitHub's API names it. */
+type Signing =
+  | Extract<SignEvent, { kind: "dispatch" }>
+  | (Extract<SignEvent, { kind: "workflow_run" }> & { readonly base: string });
+
 /** Each run the event names, with its report's artifact where the workflow run holds one. */
 async function runsToSign(
   system: System,
   api: Api,
-  event: SignEvent,
+  event: Signing,
   ownRun: string,
 ): Promise<Checked<ToSign[]>> {
   if (event.kind === "dispatch") {
@@ -69,7 +85,7 @@ async function runsToSign(
     if (!name.ok) return name;
     if (name.value === undefined) continue;
     runs.push({
-      target: { kind: "head", head: event.head, branch: event.base ?? "", system: name.value },
+      target: { kind: "head", head: event.head, branch: event.base, system: name.value },
       report: artifact,
       signed: `sluice-signed-${name.value}`,
     });
@@ -179,11 +195,20 @@ export async function signRun(system: System): Promise<number> {
   if (!/^[1-9][0-9]*$/.test(ownRun)) {
     return fail(`the runner's GITHUB_RUN_ID is not a run's id: ${JSON.stringify(ownRun)}`);
   }
-  if (event.value.kind === "workflow_run" && event.value.base === undefined) {
-    system.print(
-      `the workflow run ${event.value.run} names no pull request, as GitHub gives for a pull request from a fork, so sluice-action signs nothing of its head ${event.value.head}`,
-    );
-    return 0;
+  const api = apiOf(env, token.value);
+  let signing: Signing;
+  if (event.value.kind === "workflow_run") {
+    if (!sameRepository(event.value.headRepository, repository.value.repository)) {
+      system.print(
+        `the workflow run ${event.value.run}'s head ${event.value.head} is on ${event.value.headRepository}, a fork of ${repository.value.repository}, so sluice-action signs nothing of it`,
+      );
+      return 0;
+    }
+    const base = await readBase(system, api, event.value);
+    if (!base.ok) return fail(base.words);
+    signing = { ...event.value, base: base.value };
+  } else {
+    signing = event.value;
   }
 
   const made = await makeRunFolder(system);
@@ -211,8 +236,7 @@ export async function signRun(system: System): Promise<number> {
     );
     if (!cloned.ok) return fail(cloned.words);
 
-    const api = apiOf(env, token.value);
-    const runs = await runsToSign(system, api, event.value, ownRun);
+    const runs = await runsToSign(system, api, signing, ownRun);
     if (!runs.ok) return fail(runs.words);
     if (runs.value.length === 0) {
       system.print(

@@ -27,18 +27,50 @@ claim and the branch read from the event's inputs.
 On a `workflow_run` of `sluice-pr`, the sign action SHALL take each
 artifact `sluice-run-<system>` of the triggering run, fetch the head
 commit into its clone, and run `sluice job sign --head <head> --branch
-<base> --system <system>` once for each, the head and the base read from
-the event's run and its first pull request.
+<base> --system <system>` once for each, the head read from the event's
+run's `head_sha`.
 
 #### Scenario: A head run on two systems
 
-- **WHEN** the triggering run of head `4f2c9e1` onto `main` holds `sluice-run-linux-x64` and `sluice-run-linux-arm64`
+- **WHEN** the triggering run of head `4f2c9e1` holds `sluice-run-linux-x64` and `sluice-run-linux-arm64`, and its base is `main`
 - **THEN** the action runs `sluice job sign --head 4f2c9e1 --branch main` once with `--system linux-x64` and once with `--system linux-arm64`, each from its own artifact
 
-#### Scenario: A triggering run that names no pull request
+### Requirement: A head's base comes from GitHub's list of its commit's pull requests
 
-- **WHEN** the event's run names no pull request, as GitHub gives for a pull request from a fork
-- **THEN** the action signs nothing, says that the run names no pull request, and passes
+The sign action SHALL read a head's base from GitHub's list of the head
+commit's pull requests, `GET /repos/{repository}/commits/{head}/pulls`,
+with the input token: the one base of the pull requests whose head is
+the event's run's `head_branch` of its `head_repository`. It SHALL never
+read the base from the event's `pull_requests`, which GitHub empties
+once the pull request closes, or from an artifact.
+
+#### Scenario: A pull request that closed before its run ended
+
+- **WHEN** the event's run names no pull request, and GitHub lists one closed pull request of its head branch and repository, onto `main`
+- **THEN** the action signs each system's run of the head for `main`
+
+#### Scenario: A head with no pull request, or with two bases
+
+- **WHEN** GitHub lists no pull request of the head's branch and repository, or lists them onto two different bases
+- **THEN** the step fails saying that the head has no base, or naming each base with its pull requests, signs nothing, and never reads the head as a fork's
+
+#### Scenario: A token that cannot read pull requests
+
+- **WHEN** GitHub's list answers 403
+- **THEN** the step fails naming the answer and the permission `pull-requests: read`, and signs nothing
+
+### Requirement: A fork's head is signed by nothing
+
+Where the event's run's `head_repository` is not the repository that
+the workflow runs in, the sign action SHALL sign nothing of the head,
+download nothing, say that the head is a fork's, and pass. It SHALL
+read this from the event alone, never from an artifact, which the pull
+request's code could write, and SHALL never read an error as a fork's.
+
+#### Scenario: A fork whose artifact claims the base repository
+
+- **WHEN** the event's run's head repository is a fork, and its artifact `sluice-run-linux-x64` holds a report that names the base repository
+- **THEN** the action downloads nothing and signs nothing, says that the head is a fork's, and passes
 
 ### Requirement: The sign action refuses any other event and a job with no identity
 

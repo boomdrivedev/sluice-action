@@ -46,7 +46,7 @@ export function backendIds(runtimeToken: string): Checked<BackendIds> {
 }
 
 /** What an answer said, for a refusal: its status and the start of its body. */
-function said(answered: Answered): string {
+export function said(answered: Answered): string {
   if (!answered.reached) return answered.error;
   const body = new TextDecoder().decode(answered.bytes.subarray(0, 300)).trim();
   return body === "" ? answerOf(answered) : `${answerOf(answered)}: ${body}`;
@@ -144,7 +144,8 @@ export function apiOf(env: Readonly<Record<string, string>>, token: string): Api
   };
 }
 
-function restHeaders(api: Api): Record<string, string> {
+/** The headers of a call of the REST API, with the input token. */
+export function restHeaders(api: Api): Record<string, string> {
   return {
     Authorization: `Bearer ${api.token}`,
     Accept: "application/vnd.github+json",

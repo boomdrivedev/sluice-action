@@ -27,6 +27,18 @@ export function isCommit(value: string): boolean {
   return commitForm.test(value);
 }
 
+const fullNameForm = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+/** Whether a value names a repository as owner/name. */
+export function isFullName(value: string): boolean {
+  return fullNameForm.test(value);
+}
+
+/** Whether two owner/name are one repository: GitHub reads them regardless of case. */
+export function sameRepository(one: string, other: string): boolean {
+  return one.toLowerCase() === other.toLowerCase();
+}
+
 /** The run's repository, as the runner names it. */
 export function readRepository(env: Readonly<Record<string, string>>): Checked<Repository> {
   const server = (env.GITHUB_SERVER_URL ?? "").replace(/\/+$/, "");
@@ -36,7 +48,7 @@ export function readRepository(env: Readonly<Record<string, string>>): Checked<R
       `the runner's GITHUB_SERVER_URL is not a forge's address: ${JSON.stringify(server)}`,
     );
   }
-  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+  if (!isFullName(repository)) {
     return refuse(
       `the runner's GITHUB_REPOSITORY is not owner/name: ${JSON.stringify(repository)}`,
     );

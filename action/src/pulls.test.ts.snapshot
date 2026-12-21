@@ -1,0 +1,79 @@
+exports[`the head's base's table of wrong cases 1`] = `
+{
+  "case": "a-base-that-is-a-flag",
+  "answer": {
+    "ok": false,
+    "words": "the base of the pull request #7 is not one word: it holds whitespace or a control character, or begins with -: \\"-main\\""
+  }
+}
+`;
+
+exports[`the head's base's table of wrong cases 2`] = `
+{
+  "case": "a-pull-request-of-another-branch-alone",
+  "answer": {
+    "ok": false,
+    "words": "GitHub lists no pull request of the head 4f2c9e1000000000000000000000000000000000 on the branch feature of acme/web, so the head has no base to sign it for, and sluice-action signs nothing of it"
+  }
+}
+`;
+
+exports[`the head's base's table of wrong cases 3`] = `
+{
+  "case": "a-pull-request-of-another-repository-alone",
+  "answer": {
+    "ok": false,
+    "words": "GitHub lists no pull request of the head 4f2c9e1000000000000000000000000000000000 on the branch feature of acme/web, so the head has no base to sign it for, and sluice-action signs nothing of it"
+  }
+}
+`;
+
+exports[`the head's base's table of wrong cases 4`] = `
+{
+  "case": "a-pull-request-whose-head-repository-is-gone",
+  "answer": {
+    "ok": false,
+    "words": "GitHub lists no pull request of the head 4f2c9e1000000000000000000000000000000000 on the branch feature of acme/web, so the head has no base to sign it for, and sluice-action signs nothing of it"
+  }
+}
+`;
+
+exports[`the head's base's table of wrong cases 5`] = `
+{
+  "case": "a-pull-request-with-no-base",
+  "answer": {
+    "ok": false,
+    "words": "the pull request #7 of the head 4f2c9e1000000000000000000000000000000000 on the branch feature of acme/web names no base branch"
+  }
+}
+`;
+
+exports[`the head's base's table of wrong cases 6`] = `
+{
+  "case": "no-pull-request",
+  "answer": {
+    "ok": false,
+    "words": "GitHub lists no pull request of the head 4f2c9e1000000000000000000000000000000000 on the branch feature of acme/web, so the head has no base to sign it for, and sluice-action signs nothing of it"
+  }
+}
+`;
+
+exports[`the head's base's table of wrong cases 7`] = `
+{
+  "case": "three-bases",
+  "answer": {
+    "ok": false,
+    "words": "GitHub lists pull requests of the head 4f2c9e1000000000000000000000000000000000 on the branch feature of acme/web onto 3 bases, main (#7), bolt/x (#8 and #9) and bolt/y (#10), so the head has no one base to sign it for, and sluice-action signs nothing of it"
+  }
+}
+`;
+
+exports[`the head's base's table of wrong cases 8`] = `
+{
+  "case": "two-bases",
+  "answer": {
+    "ok": false,
+    "words": "GitHub lists pull requests of the head 4f2c9e1000000000000000000000000000000000 on the branch feature of acme/web onto 2 bases, main (#7) and bolt/x (#8), so the head has no one base to sign it for, and sluice-action signs nothing of it"
+  }
+}
+`;

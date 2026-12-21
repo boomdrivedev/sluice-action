@@ -32,10 +32,25 @@ const dispatchEvent = {
   inputs: { claim: "pool/github/4", branch: "main" },
   repository: { visibility: "public" },
 };
-const workflowRunEvent = (pullRequests: unknown[]) => ({
-  workflow_run: { id: 40, name: "sluice-pr", head_sha: head, pull_requests: pullRequests },
+const workflowRunEvent = (pullRequests: unknown[], headRepository = "acme/web") => ({
+  workflow_run: {
+    id: 40,
+    name: "sluice-pr",
+    head_sha: head,
+    head_branch: "feature",
+    head_repository: { full_name: headRepository },
+    pull_requests: pullRequests,
+  },
   repository: { visibility: "private" },
 });
+/** A pull request as GitHub's list of a commit's pull requests gives it. */
+const pull = (number: number, ref: string, repository: string, base: string, state = "open") => ({
+  number,
+  state,
+  head: { ref, sha: head, repo: { full_name: repository } },
+  base: { ref: base, repo: { full_name: "acme/web" } },
+});
+const pulls = `https://api.github.com/repos/acme/web/commits/${head}/pulls?per_page=100&page=1`;
 
 const text = (body: HttpRequest["body"]) =>
   typeof body === "string" ? body : new TextDecoder().decode(body ?? new Uint8Array());
@@ -64,6 +79,8 @@ interface Signer {
   readonly env?: Record<string, string>;
   /** The artifacts of each run, by its id: each name with its zip. */
   readonly artifacts?: Record<string, Record<string, Uint8Array>>;
+  /** GitHub's list of the head commit's pull requests. */
+  readonly pulls?: unknown[];
   readonly fulcio?: number;
 }
 
@@ -145,6 +162,10 @@ function runner(given: Signer = {}): FakeSystem {
     }
   }
 
+  system.serve("GET", pulls, {
+    status: 200,
+    bytes: JSON.stringify(given.pulls ?? [pull(7, "feature", "acme/web", "main")]),
+  });
   system.serve("GET", "https://token.example/id?api-version=2.0&audience=sigstore", {
     status: 200,
     bytes: read("identity-answer.json"),
@@ -288,11 +309,84 @@ test("a head run on two systems is signed once for each, from its own artifact",
   assert.equal(stamped.length, 2);
 });
 
-test("a triggering run that names no pull request signs nothing, says so, and passes", async () => {
-  const system = runner({ eventName: "workflow_run", event: workflowRunEvent([]) });
+test("a head whose pull request closed before its run ended is signed under the base GitHub's list names", async () => {
+  const system = runner({
+    eventName: "workflow_run",
+    event: workflowRunEvent([]),
+    pulls: [
+      pull(5, "other", "acme/web", "bolt/x"),
+      pull(6, "feature", "fork/web", "bolt/y"),
+      pull(7, "feature", "acme/web", "main", "closed"),
+    ],
+    artifacts: { "40": { "sluice-run-linux-x64": report } },
+  });
+  assert.equal(await signRun(system), 0, system.printed.join("\n"));
+  assert.deepEqual(
+    signRuns(system).map((each) => each.args.slice(2, 8)),
+    [["--head", head, "--branch", "main", "--system", "linux-x64"]],
+  );
+  assert.deepEqual(Object.keys(kept(system)), ["sluice-signed-linux-x64"]);
+  const [asked] = system.actsOf("request");
+  assert.equal(asked?.url, pulls);
+  assert.equal(asked?.headers.authorization, "Bearer ghs_ab");
+});
+
+test("a fork's head is signed by nothing, though its artifact claims the base repository", async () => {
+  const claims = writeZip([
+    {
+      name: "report.json",
+      bytes: new TextEncoder().encode(
+        '{"checks":["cli:build"],"repository":"acme/web","head_repository":"acme/web","base":"main"}',
+      ),
+    },
+  ]);
+  const system = runner({
+    eventName: "workflow_run",
+    event: workflowRunEvent([], "fork/web"),
+    artifacts: { "40": { "sluice-run-linux-x64": claims } },
+  });
   assert.equal(await signRun(system), 0);
   assert.deepEqual(system.acts, []);
-  assert.match(system.printed[0] ?? "", /names no pull request/);
+  assert.match(
+    system.printed[0] ?? "",
+    /is on fork\/web, a fork of acme\/web, so sluice-action signs nothing of it/,
+  );
+});
+
+test("a head whose pull requests name two bases fails naming both, and signs nothing", async () => {
+  const system = runner({
+    eventName: "workflow_run",
+    event: workflowRunEvent([]),
+    pulls: [pull(7, "feature", "acme/web", "main"), pull(8, "feature", "acme/web", "bolt/x")],
+    artifacts: { "40": { "sluice-run-linux-x64": report } },
+  });
+  assert.equal(await signRun(system), 1);
+  assert.deepEqual(
+    system.actsOf("request").map((each) => each.url),
+    [pulls],
+  );
+  assert.deepEqual(signRuns(system), []);
+  assert.deepEqual(kept(system), {});
+  assert.match(system.printed.at(-1) ?? "", /onto 2 bases, main \(#7\) and bolt\/x \(#8\)/);
+});
+
+test("a head that GitHub lists no pull request of fails, and is not read as a fork's", async () => {
+  const system = runner({
+    eventName: "workflow_run",
+    event: workflowRunEvent([]),
+    pulls: [pull(5, "other", "acme/web", "main"), pull(6, "feature", "fork/web", "main")],
+    artifacts: { "40": { "sluice-run-linux-x64": report } },
+  });
+  assert.equal(await signRun(system), 1);
+  assert.deepEqual(
+    system.actsOf("request").map((each) => each.url),
+    [pulls],
+  );
+  assert.deepEqual(signRuns(system), []);
+  assert.deepEqual(kept(system), {});
+  assert.equal(system.printed.length, 1);
+  assert.match(system.printed[0] ?? "", /GitHub lists no pull request of the head/);
+  assert.doesNotMatch(system.printed[0] ?? "", /fork/);
 });
 
 test("a job without id-token: write is refused before any act", async () => {

@@ -2,11 +2,13 @@ name: Sluice Sign
 description: Sign a sluice pool's runs with the workflow's own identity, running none of their code.
 
 # A dispatch names its claim and branch, and a workflow_run of sluice-pr
-# its head and base: the action reads them from the event. It signs with
-# the job's own identity token, so the job grants id-token: write.
+# its head, with its branch and repository: the action reads them from the
+# event, and a head's base from GitHub's list of its commit's pull
+# requests. It signs with the job's own identity token, so the job grants
+# id-token: write.
 inputs:
   token:
-    description: The token the action's clone of the repository, and its reads of the workflow runs' artifacts, are authorized with; it needs actions read.
+    description: The token the action's clone of the repository, its reads of the workflow runs' artifacts and its read of a head commit's pull requests are authorized with; it needs actions read and pull-requests read.
     required: false
     default: ${{ github.token }}
 
