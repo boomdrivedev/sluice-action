@@ -1,150 +1,338 @@
-// The setup that the claimed run's pool names for its machines, as `sluice
-// job setup` reads it from the branch's policy
-// (a-pool-names-the-setup-of-its-machines). The action knows proto alone,
-// and refuses any other setup, nix and devenv among them, before it
-// downloads one (pool-setup). A pool that names no setup gets proto too,
-// for now (unnamedSetup). proto is the release that action/setups.json
-// pins, its archive for the runner's machine extracted only once its
-// SHA-256 equals the pin's, into a proto home of the run's own. Only then
-// does the setup reach the job: PROTO_HOME by $GITHUB_ENV and proto's
-// folders by $GITHUB_PATH, for `sluice job run` and every later step. The
-// action runs no proto command and changes no shell profile: sluice's
-// equipping of the checkout installs its .prototools pins.
+// The setups that the claimed run's pool names for its machines, installed
+// from the answer of `sluice job setup` (pool-setup;
+// a-pool-names-the-setup-of-its-machines). The answer holds every version,
+// address and digest; this module knows only how to install one: proto's
+// archive, Nix's archive by its own installer, and a path of the Nix store
+// by the Nix before it. One pass over the whole answer refuses what the
+// action cannot install before the first download. Then each setup is
+// installed in the chain's order, its programs run with what the earlier
+// ones gave, and checked by its SHA-256. Only once every one is checked
+// does the chain reach the job, by $GITHUB_ENV and $GITHUB_PATH. The
+// action enters no setup and runs no proto command: `sluice job run`
+// enters the chain in the checkout, and sluice's equipping installs the
+// checkout's .prototools pins.
 
 import { join } from "node:path";
 import { accept, type Checked, refuse } from "./checked.ts";
 import { download } from "./download.ts";
+import { type RunFolder, saveState, stateNames } from "./folder.ts";
 import { exited, sha256 } from "./install.ts";
 import type { Machine } from "./machine.ts";
-import type { SetupPins } from "./setups.ts";
+import type { NamedSetup, SetupArchive, SetupRelease } from "./sluice.ts";
 import type { System } from "./system.ts";
-import { protoPath } from "./variables.ts";
+import { noSetup, programVariables, protoPath, type SetupEnvironment } from "./variables.ts";
 import { fileCommand, pathCommand } from "./workflow.ts";
 
-/** The setups the action installs. */
-export const knownSetups = ["proto"] as const;
-export type Setup = (typeof knownSetups)[number];
+type Variables = Readonly<Record<string, string>>;
+type UrlArchive = Extract<SetupArchive, { kind: "url" }>;
+type StoreArchive = Extract<SetupArchive, { kind: "store" }>;
 
-function isKnown(name: string): name is Setup {
-  return (knownSetups as readonly string[]).includes(name);
-}
+/** Nix's one store, outside the run's folder. */
+export const nixFolder = "/nix";
 
-/** Checks each name of the pool's setup, refusing every name the action does not know, naming them and what it knows. */
-export function checkSetups(names: readonly string[]): Checked<readonly Setup[]> {
-  const unknown = names.filter((name) => !isKnown(name));
-  if (unknown.length > 0) {
-    const which = unknown.length === 1 ? "setup" : "setups";
-    return refuse(
-      `sluice job setup names the ${which} ${unknown.map((name) => JSON.stringify(name)).join(", ")}, which sluice-action does not know: it knows ${knownSetups.join(", ")}`,
-    );
-  }
-  return accept(names.filter(isKnown));
-}
+/** The one cache a store path is taken from, and the key that signs its paths. */
+const nixCache = "https://cache.nixos.org";
+const nixCacheKey = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
 
-/**
- * The setup the action installs where the pool names none: proto. This
- * departs from a-pool-names-the-setup-of-its-machines@0f8ba9b0548e, point
- * 4, where such a pool takes the job's own environment, and from
- * a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action@f003ba29d660,
- * where the action installs no setup the policy does not name. deneb's sluice
- * 0.133.0, which reads .config/sluice.toml on every landing, refuses a
- * `setup` key under `[pools.<name>]`, so sluice's and timber's mains
- * cannot name the proto their pools need; the person chose this on
- * 2026-12-17. The commit that takes sluice's next release into
- * action/release.json removes it, with the stuck release's cleanup
- * (a-tools-workflows-run-its-release-or-a-stuck-releases-fix-build@dead0e25f435,
- * point 7).
- */
-export const unnamedSetup: readonly Setup[] = ["proto"];
+/** One release to install, with the runner's archive of it. */
+type Planned =
+  | { readonly how: "proto" | "nix"; readonly release: SetupRelease; readonly archive: UrlArchive }
+  | { readonly how: "store"; readonly release: SetupRelease; readonly archive: StoreArchive };
 
-/** The address of a proto release's archive. */
-export function protoUrl(version: string, archive: string): string {
-  return `https://github.com/moonrepo/proto/releases/download/v${version}/${archive}`;
+/** A setup of the chain with what it installs: nothing where an earlier setup gives it. */
+interface PlannedSetup {
+  readonly name: string;
+  readonly installs: readonly Planned[];
 }
 
 /**
- * Installs the pinned proto into the run's proto home: downloads its
- * archive for the runner's machine, checks its SHA-256 against the pin's,
- * and extracts `proto` and `proto-shim` into its bin/ with the runner's
- * tar, run with `env`. Then, and only then, it writes PROTO_HOME to
- * $GITHUB_ENV and proto's folders to $GITHUB_PATH.
+ * Plans the install of each setup on the runner's machine, refusing the
+ * first that the action cannot install: a release with no archive for the
+ * runner's system, an archive of a release other than proto or nix, nix or
+ * a store path on a runner other than Linux, and a store path with no Nix
+ * installed before it.
  */
-export async function installProto(
-  system: System,
-  pins: SetupPins,
+export function planSetups(
+  setups: readonly NamedSetup[],
   machine: Machine,
-  home: string,
-  env: Readonly<Record<string, string>>,
+): Checked<readonly PlannedSetup[]> {
+  const runner = `this runner is ${machine.system} on ${machine.arch}`;
+  let nix = false;
+  const plan: PlannedSetup[] = [];
+  for (const setup of setups) {
+    const installs: Planned[] = [];
+    for (const release of setup.givenBy === undefined ? setup.installs : []) {
+      const { name, version } = release;
+      const what = `the setup ${setup.name} installs ${name} ${version}`;
+      const archive = release.archives.find(
+        (each) => each.os === machine.answer.os && each.arch === machine.answer.arch,
+      );
+      if (archive === undefined) {
+        return refuse(
+          `${what}, and sluice job setup names no archive of it for this system: ${runner}`,
+        );
+      }
+      if (archive.kind === "url" && name !== "proto" && name !== "nix") {
+        return refuse(
+          `${what} from an archive, and sluice-action installs the archives of proto and nix alone: ${runner}`,
+        );
+      }
+      if ((archive.kind === "store" || name === "nix") && machine.system !== "Linux") {
+        return refuse(`${what}, which sluice-action installs on Linux alone: ${runner}`);
+      }
+      if (archive.kind === "store") {
+        if (!nix) {
+          return refuse(`${what} from the Nix store, and no setup installs nix first: ${runner}`);
+        }
+        installs.push({ how: "store", release, archive });
+      } else {
+        const how = name === "nix" ? "nix" : "proto";
+        nix ||= how === "nix";
+        installs.push({ how, release, archive });
+      }
+    }
+    plan.push({ name: setup.name, installs });
+  }
+  return accept(plan);
+}
+
+/** Refuses a runner that holds a /nix already, which would not be the answer's release. */
+async function checkNoNix(system: System, env: Variables): Promise<Checked<undefined>> {
+  const there = await system.run("test", ["-e", nixFolder], { env });
+  if (there.code === 1) return accept(undefined);
+  if (there.code !== 0) return refuse(exited(`test -e ${nixFolder}`, there));
+  return refuse(
+    `the pool's setup installs nix, and this runner already holds ${nixFolder}, which sluice-action neither uses nor removes`,
+  );
+}
+
+function differs(what: string, got: string, archive: SetupArchive): string {
+  return `${what} has the SHA-256 ${got}, and sluice job setup names ${archive.sha256}`;
+}
+
+/** Downloads a release's archive into a folder of the run's, once its SHA-256 is the answer's, and answers its path. */
+async function fetchArchive(
+  system: System,
+  release: SetupRelease,
+  archive: UrlArchive,
+  folder: string,
 ): Promise<Checked<string>> {
-  const { version } = pins.proto;
-  const archive = machine.proto;
-  const pinned = pins.proto.assets[archive];
-  const url = protoUrl(version, archive);
-  system.print(`sluice-action installs proto ${version} from ${url}`);
-  const fetched = await download(system, url);
+  const { name, version } = release;
+  system.print(`sluice-action installs ${name} ${version} from ${archive.url}`);
+  const fetched = await download(system, archive.url);
   if (!fetched.ok) return fetched;
   const got = sha256(fetched.value);
-  if (got !== pinned) {
-    return refuse(
-      `${archive} of proto ${version} has the SHA-256 ${got} as downloaded, and action/setups.json names ${pinned}, so no proto is extracted`,
-    );
+  if (got !== archive.sha256) {
+    const what = `${archive.file} of ${name} ${version}, as downloaded,`;
+    return refuse(`${differs(what, got, archive)}, so nothing of it is extracted`);
   }
-  const bin = join(home, "bin");
-  const path = join(home, archive);
-  await system.makeFolder(bin, 0o700);
+  await system.makeFolder(folder, 0o700);
+  const path = join(folder, archive.file);
   await system.writeFile(path, fetched.value, 0o600);
-  const inner = archive.replace(/\.tar\.xz$/, "");
+  return accept(path);
+}
+
+/** Puts a setup's folders before the earlier setups', each folder once. */
+function before(folders: readonly string[], setup: SetupEnvironment): readonly string[] {
+  return [...folders, ...setup.path.filter((each) => !folders.includes(each))];
+}
+
+/** The run's proto home and its folders, for a proto installed there or one that an earlier setup gives. */
+function withProto(home: string, setup: SetupEnvironment): SetupEnvironment {
+  return { path: before(protoPath(home), setup), protoHome: home };
+}
+
+/** Installs proto: `proto` and `proto-shim` of its archive, in the bin/ of the run's proto home. */
+async function installProto(
+  system: System,
+  { release, archive }: { release: SetupRelease; archive: UrlArchive },
+  home: string,
+  env: Variables,
+  setup: SetupEnvironment,
+): Promise<Checked<SetupEnvironment>> {
+  const path = await fetchArchive(system, release, archive, home);
+  if (!path.ok) return path;
+  const bin = join(home, "bin");
+  await system.makeFolder(bin, 0o700);
+  const inner = archive.file.replace(/\.tar\.xz$/, "");
   const tar = await system.run(
     "tar",
-    ["-xJf", path, "-C", bin, "--strip-components=1", `${inner}/proto`, `${inner}/proto-shim`],
-    { env },
+    [
+      "-xJf",
+      path.value,
+      "-C",
+      bin,
+      "--strip-components=1",
+      `${inner}/proto`,
+      `${inner}/proto-shim`,
+    ],
+    { env: programVariables(env, setup) },
   );
-  if (tar.code !== 0) return refuse(exited(`tar's extraction of ${archive}`, tar));
+  if (tar.code !== 0) return refuse(exited(`tar's extraction of ${archive.file}`, tar));
+  return accept(withProto(home, setup));
+}
 
-  const runner = system.environment();
+/**
+ * The variables of Nix's own programs: no NIX_ variable of the runner's,
+ * whose settings would be Nix's, and a HOME of the run's, with no XDG_
+ * folder of the runner's, so that Nix keeps nothing in the runner's home.
+ */
+function nixVariables(env: Variables, setup: SetupEnvironment, home: string) {
+  const kept = Object.entries(programVariables(env, setup)).filter(
+    ([name]) => !name.startsWith("NIX_") && !name.startsWith("XDG_"),
+  );
+  return { ...Object.fromEntries(kept), HOME: home };
+}
+
+/** The HOME of Nix's programs, which holds the profile that the installer links. */
+function nixHome(folder: RunFolder): string {
+  return join(folder.nix, "home");
+}
+
+/**
+ * Installs Nix for the runner's user by the release's own installer, which
+ * makes /nix with sudo, with no daemon, no channel and no change to a
+ * shell profile. The state says that /nix is the run's before the
+ * installer starts, so the post step removes a half-made one too.
+ */
+async function installNix(
+  system: System,
+  { release, archive }: { release: SetupRelease; archive: UrlArchive },
+  folder: RunFolder,
+  env: Variables,
+  setup: SetupEnvironment,
+): Promise<Checked<SetupEnvironment>> {
+  const path = await fetchArchive(system, release, archive, folder.nix);
+  if (!path.ok) return path;
+  const extracted = join(folder.nix, "release");
+  const home = nixHome(folder);
+  await system.makeFolder(extracted, 0o700);
+  await system.makeFolder(home, 0o700);
+  const tar = await system.run(
+    "tar",
+    ["-xJf", path.value, "-C", extracted, "--strip-components=1"],
+    { env: programVariables(env, setup) },
+  );
+  if (tar.code !== 0) return refuse(exited(`tar's extraction of ${archive.file}`, tar));
+  await saveState(system, stateNames.nix, "true");
+  const installed = await system.run(
+    join(extracted, "install"),
+    ["--no-daemon", "--no-channel-add", "--no-modify-profile"],
+    { env: nixVariables(env, setup, home) },
+  );
+  if (installed.code !== 0) {
+    return refuse(exited(`the installer of nix ${release.version}`, installed));
+  }
+  return accept({ ...setup, path: before([join(home, ".nix-profile", "bin")], setup) });
+}
+
+/**
+ * Installs a store path with the chain's Nix: from cache.nixos.org alone,
+ * only where that cache's key signed it, by options that win over every
+ * settings file of the runner's, and then only where the SHA-256 of its
+ * NAR is the answer's.
+ */
+async function installStorePath(
+  system: System,
+  { release, archive }: { release: SetupRelease; archive: StoreArchive },
+  folder: RunFolder,
+  env: Variables,
+  setup: SetupEnvironment,
+): Promise<Checked<SetupEnvironment>> {
+  const { storePath } = archive;
+  const { name, version } = release;
+  system.print(`sluice-action installs ${name} ${version} from ${nixCache}, as ${storePath}`);
+  const options = { env: nixVariables(env, setup, nixHome(folder)) };
+  const realised = await system.run(
+    "nix-store",
+    [
+      "--realise",
+      storePath,
+      "--option",
+      "substituters",
+      nixCache,
+      "--option",
+      "trusted-public-keys",
+      nixCacheKey,
+      "--option",
+      "require-sigs",
+      "true",
+    ],
+    options,
+  );
+  if (realised.code !== 0) return refuse(exited(`nix-store --realise ${storePath}`, realised));
+  const queried = await system.run("nix-store", ["--query", "--hash", storePath], options);
+  if (queried.code !== 0) return refuse(exited(`nix-store --query --hash ${storePath}`, queried));
+  const hash = queried.stdout.trim();
+  const turned = await system.run("nix-hash", ["--type", "sha256", "--to-base16", hash], options);
+  if (turned.code !== 0) return refuse(exited(`nix-hash --to-base16 of ${storePath}`, turned));
+  const got = turned.stdout.trim();
+  if (got !== archive.sha256) {
+    return refuse(
+      `${differs(`the NAR of ${storePath}, ${name} ${version},`, got, archive)}, so nothing of it runs`,
+    );
+  }
+  return accept({ ...setup, path: before([join(storePath, "bin")], setup) });
+}
+
+/** Gives the job the chain: PROTO_HOME by $GITHUB_ENV, and its folders by $GITHUB_PATH. */
+async function giveJob(system: System, setup: SetupEnvironment): Promise<Checked<undefined>> {
   // The runner puts each line of $GITHUB_PATH before the ones written
-  // earlier, so bin/ goes first for shims/ to stand before it.
+  // earlier, so the first folder of PATH goes last.
   const lines: string[] = [];
-  for (const folder of protoPath(home).reverse()) {
+  for (const folder of [...setup.path].reverse()) {
     const line = pathCommand(folder);
     if (!line.ok) return line;
     lines.push(line.value);
   }
-  await system.appendFile(runner.GITHUB_ENV ?? "", fileCommand("PROTO_HOME", home));
-  await system.appendFile(runner.GITHUB_PATH ?? "", lines.join(""));
-  return accept(home);
+  const runner = system.environment();
+  if (setup.protoHome !== undefined) {
+    await system.appendFile(runner.GITHUB_ENV ?? "", fileCommand("PROTO_HOME", setup.protoHome));
+  }
+  if (lines.length > 0) await system.appendFile(runner.GITHUB_PATH ?? "", lines.join(""));
+  return accept(undefined);
 }
 
 /**
- * Installs each setup the pool names, in their order, refusing any the
- * action does not know before any download, and, where the pool names
- * none, the unnamed setup, saying so. Answers proto's home where proto is
- * installed.
+ * Installs the setups of the answer in their order, `env` the variables
+ * their programs run with, and answers what they give `sluice job run`:
+ * nothing where the pool names none. It writes to the runner's files only
+ * once every setup is checked.
  */
 export async function installSetups(
   system: System,
-  names: readonly string[],
-  pins: SetupPins,
+  setups: readonly NamedSetup[],
   machine: Machine,
-  home: string,
-  env: Readonly<Record<string, string>>,
-): Promise<Checked<string | undefined>> {
-  const checked = checkSetups(names);
-  if (!checked.ok) return checked;
-  let setups = checked.value;
+  folder: RunFolder,
+  env: Variables,
+): Promise<Checked<SetupEnvironment>> {
   if (setups.length === 0) {
     system.print(
-      `sluice job setup names no setup, so sluice-action installs ${unnamedSetup.join(", ")}`,
+      "sluice job setup names no setup, so sluice-action installs none, and the checks run in the job's own environment",
     );
-    setups = unnamedSetup;
+    return accept(noSetup);
   }
-  let proto: string | undefined;
-  for (const setup of setups) {
-    if (setup === "proto") {
-      const installed = await installProto(system, pins, machine, home, env);
+  const plan = planSetups(setups, machine);
+  if (!plan.ok) return plan;
+  if (plan.value.some((setup) => setup.installs.some((each) => each.how === "nix"))) {
+    const none = await checkNoNix(system, env);
+    if (!none.ok) return none;
+  }
+  let given = noSetup;
+  for (const { name, installs } of plan.value) {
+    for (const each of installs) {
+      const installed =
+        each.how === "proto"
+          ? await installProto(system, each, folder.proto, env, given)
+          : each.how === "nix"
+            ? await installNix(system, each, folder, env, given)
+            : await installStorePath(system, each, folder, env, given);
       if (!installed.ok) return installed;
-      proto = installed.value;
+      given = installed.value;
     }
+    // A proto that an earlier setup gives keeps its tools in the run's home too.
+    if (name === "proto") given = withProto(folder.proto, given);
   }
-  return accept(proto);
+  const reached = await giveJob(system, given);
+  return reached.ok ? accept(given) : reached;
 }
