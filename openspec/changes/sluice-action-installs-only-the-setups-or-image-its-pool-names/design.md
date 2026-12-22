@@ -157,9 +157,13 @@ run installs, and no digest is written in this tree again.
 other systems' archives: the list's owner checks its own list.
 
 `action:live-devenv` needs Linux. On a Linux host that holds no `/nix` it
-runs there. Elsewhere it runs itself in a container of
-`node:<the pinned Node>` for `linux/arm64` and `linux/amd64`, at once,
-with the tree mounted read-only.
+runs there. Elsewhere it runs itself in a container of the pinned Node's
+image for `linux/arm64` and `linux/amd64`, at once, with the tree mounted
+read-only. Each image is Docker's own of one system,
+`arm64v8/node:<version>` and `amd64/node:<version>`, since a tag of `node`
+is one system's at a time on a host. Where the engine emulates a system,
+the container's `nix.conf` has `filter-syscalls = false`: the emulator
+loads no seccomp filter. GitHub's runners emulate nothing.
 
 ### 9. No claim is proposed
 

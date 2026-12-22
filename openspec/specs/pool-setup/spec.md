@@ -1,7 +1,7 @@
 # pool-setup Specification
 
 ## Purpose
-The setup that a claimed run's pool names for its machines: how the checks action reads it from sluice, which setups it knows, how it installs proto from the release it pins, and how the setup reaches every later step of the job, with no Nix and no cache.
+The setup that a claimed run's pool names for its machines: how the checks action reads each setup, with its release and digests, from sluice's answer, how it installs a chain of them in order and checks each by its digest, and how the chain reaches every later step of the job. Nix comes only where the pool names it, and no cache of a setup is saved.
 
 ## Requirements
 
