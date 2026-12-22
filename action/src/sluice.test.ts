@@ -111,15 +111,123 @@ test("a sign names its claim, or its head for its base and system, from its repo
   ]);
 });
 
-test("a pool that names proto, and one that names no setup, are read", () => {
-  assert.deepEqual(
-    readSetupAnswer({ code: 0, stdout: '{"pool":"github","setup":["proto"]}\n', stderr: "" }),
-    { ok: true, value: { pool: "github", setup: ["proto"] } },
-  );
-  assert.deepEqual(
-    readSetupAnswer({ code: 0, stdout: '{"pool":"github","setup":[]}\n', stderr: "" }),
-    { ok: true, value: { pool: "github", setup: [] } },
-  );
+// Each file of setup-answered/ is what the pinned sluice prints, as it is.
+const answered = new Map(table("setup-answered").map((each) => [each.name, each.text]));
+
+test("the pinned sluice's answer for devenv and then proto is read, with each release's archives", () => {
+  const stdout = answered.get("devenv-and-then-proto") ?? "";
+  const nix = (system: string, os: string, arch: string, sha256: string) => ({
+    os,
+    arch,
+    sha256,
+    kind: "url",
+    url: `https://releases.nixos.org/nix/nix-2.36.0/nix-2.36.0-${system}.tar.xz`,
+    file: `nix-2.36.0-${system}.tar.xz`,
+  });
+  const devenv = (hash: string, os: string, arch: string, sha256: string) => ({
+    os,
+    arch,
+    sha256,
+    kind: "store",
+    storePath: `/nix/store/${hash}-devenv-2.4.0`,
+  });
+  assert.deepEqual(readSetupAnswer({ code: 0, stdout, stderr: "" }), {
+    ok: true,
+    value: {
+      pool: "github",
+      setup: [
+        {
+          name: "devenv",
+          givenBy: undefined,
+          installs: [
+            {
+              name: "nix",
+              version: "2.36.0",
+              archives: [
+                nix(
+                  "x86_64-linux",
+                  "linux",
+                  "x86_64",
+                  "c4d1aed088f62aa729823cffa3269e880de6ce6102fecb8909f2821eedb2f2eb",
+                ),
+                nix(
+                  "aarch64-linux",
+                  "linux",
+                  "aarch64",
+                  "ee696971de946d311699f6dd639cccc8c6734aec9a061b8e205de0ce6515e5ae",
+                ),
+                nix(
+                  "aarch64-darwin",
+                  "macos",
+                  "aarch64",
+                  "0e1cadd91de1580f1c5c34d9004b65c6465f0eba055a33c203c305bf68c1e765",
+                ),
+              ],
+            },
+            {
+              name: "devenv",
+              version: "2.4.0",
+              archives: [
+                devenv(
+                  "hjx1wsj7r5zgmzsj3fw9r5g4qafxhj45",
+                  "linux",
+                  "x86_64",
+                  "963bea01138724aad2fc8a44fd2ba53eac63fed439059d483b530dc5d70025d1",
+                ),
+                devenv(
+                  "ipsch3mipk0f177354gsnw59lrn40fhp",
+                  "linux",
+                  "aarch64",
+                  "f89db292b6cd324d723197d012a31e159ee8677175d3de9a7c3e924fb299e0eb",
+                ),
+                devenv(
+                  "gh411anz5b210m9az4f1n1pkb98mli35",
+                  "macos",
+                  "aarch64",
+                  "0a5d9fdba4a4008da2428f083ab1351dbc9ba7799db4d16724b5b44d4636aa25",
+                ),
+              ],
+            },
+          ],
+        },
+        { name: "proto", givenBy: "devenv", installs: [] },
+      ],
+    },
+  });
+});
+
+test("the pinned sluice's answer for a pool that names no setup is read", () => {
+  const stdout = answered.get("no-setup") ?? "";
+  assert.deepEqual(readSetupAnswer({ code: 0, stdout, stderr: "" }), {
+    ok: true,
+    value: { pool: "github", setup: [] },
+  });
+});
+
+test("a key the action does not know, at any depth, is ignored", () => {
+  const later = { later: "sluice's" };
+  const release = {
+    name: "proto",
+    version: "0.64.2",
+    archives: [
+      {
+        os: "linux",
+        arch: "x86_64",
+        url: "https://example.com/proto.tar.xz",
+        sha256: "a".repeat(64),
+        ...later,
+      },
+    ],
+    ...later,
+  };
+  const setup = { name: "proto", given_by: null, installs: [release], entering: null, ...later };
+  const got = readSetupAnswer({
+    code: 0,
+    stdout: JSON.stringify({ pool: "github", setup: [setup], ...later }),
+    stderr: "",
+  });
+  assert.ok(got.ok);
+  assert.doesNotMatch(JSON.stringify(got.value), /later|entering/);
 });
 
 // Each case is what `sluice job setup --json` answered: its exit code, its

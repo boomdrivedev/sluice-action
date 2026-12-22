@@ -1,12 +1,11 @@
 // The checks action's main step, through the seam (claimed-run;
 // pool-setup). Every refusal comes before the first download, file or
-// process: the event, the inputs, both pins and the runner's machine, in
-// that order, then what the runner gives the step. Then the run's folder,
+// process: the event, the inputs, the pin of sluice and the runner's
+// machine, in that order, then what the runner gives the step. Then the run's folder,
 // the token's mask, the pinned sluice and the action's own clone; `sluice
-// job setup` and each setup it names, or proto where it names none (see
-// unnamedSetup); and `sluice job run`, on the run's
-// own machine where a runner GitHub hosts it, with the step's signals
-// passed on. Its checkout reaches the job's later steps as the output
+// job setup` and each setup it answers, none where the pool names none;
+// and `sluice job run` with what they give, on the run's own machine where
+// a runner GitHub hosts it, with the step's signals passed on. Its checkout reaches the job's later steps as the output
 // checkout and SLUICE_CHECKOUT, whatever sluice's exit. The post step
 // releases it, keeps the report and removes the folder, from what this
 // step saves to the state as it goes.
@@ -14,13 +13,12 @@
 import { accept, type Checked, refuse } from "./checked.ts";
 import { authorization, clone, clonePlan, isCommit, readRepository } from "./clone.ts";
 import { type ChecksEvent, readChecksEvent } from "./event.ts";
-import { checkRunner, makeRunFolder, saveState, stateNames } from "./folder.ts";
+import { checkRunner, makeRunFolder, saveSetup, saveState, stateNames } from "./folder.ts";
 import { readChecksInputs } from "./inputs.ts";
 import { installSluice } from "./install.ts";
 import { machineFor } from "./machine.ts";
 import { readRelease, releaseFile } from "./release.ts";
 import { installSetups } from "./setup.ts";
-import { readSetups, setupsFile } from "./setups.ts";
 import { ownMachine, readSetupAnswer, runArgs, setupArgs, type Target } from "./sluice.ts";
 import type { Ran, System } from "./system.ts";
 import { programVariables } from "./variables.ts";
@@ -78,8 +76,6 @@ export async function checksRun(system: System): Promise<number> {
   if (!inputs.ok) return fail(inputs.words);
   const release = readRelease(await system.readText(releaseFile));
   if (!release.ok) return fail(release.words);
-  const pins = readSetups(await system.readText(setupsFile));
-  if (!pins.ok) return fail(pins.words);
   const machine = machineFor(env.RUNNER_OS, env.RUNNER_ARCH);
   if (!machine.ok) return fail(machine.words);
   const runner = runnerFiles(env);
@@ -129,24 +125,14 @@ export async function checksRun(system: System): Promise<number> {
   });
   const setup = readSetupAnswer(asked);
   if (!setup.ok) return fail(setup.words);
-  const proto = await installSetups(
-    system,
-    setup.value.setup,
-    pins.value,
-    machine.value,
-    folder.proto,
-    plain,
-  );
-  if (!proto.ok) return fail(proto.words);
-  if (proto.value !== undefined) await saveState(system, stateNames.proto, "true");
+  const given = await installSetups(system, setup.value.setup, machine.value, folder, plain);
+  if (!given.ok) return fail(given.words);
+  await saveSetup(system, given.value);
 
   const runCommand = runArgs(target, folder.out, folder.checkout, own);
   system.print(`sluice ${runCommand.join(" ")}`);
   const ran = await system.run(sluice.value, runCommand, {
-    env: programVariables(env, {
-      bin: folder.bin,
-      ...(proto.value === undefined ? {} : { proto: proto.value }),
-    }),
+    env: programVariables(env, { bin: folder.bin, ...given.value }),
     cwd: folder.clone,
     stream: true,
   });

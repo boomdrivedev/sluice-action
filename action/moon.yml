@@ -33,7 +33,6 @@ tasks:
       - '@group(manifest)'
       - 'tsconfig.json'
       - 'release.json'
-      - 'setups.json'
       - '/biome.json'
       - '@group(pins)'
     tags: [check-fast, check-static]
@@ -72,7 +71,6 @@ tasks:
       - '/action.yml'
       - '/sign/action.yml'
       - 'release.json'
-      - 'setups.json'
       - '@group(manifest)'
       - '@group(pins)'
     tags: [check-fast]
@@ -88,17 +86,30 @@ tasks:
       - '@group(pins)'
     tags: [check-fast]
   # The live tier, which reads the network: run by hand, required by no
-  # gate, never cached and never run in CI. Each archive action/setups.json
-  # pins is checked against the bytes its release serves, and the pinned
-  # proto, installed as the checks action installs it, installs from a
-  # tree whose rust-toolchain.toml lists only clippy and rustfmt a Rust
-  # whose rustc and cargo run (pool-setup). It imports nothing from
-  # node_modules, so it depends on no install.
+  # gate, never cached and never run in CI. Each check asks the pinned
+  # sluice for a setup and installs it as the checks action does
+  # (pool-setup), and imports nothing from node_modules, so it depends on
+  # no install. live-rust: the answered proto installs, from a tree whose
+  # rust-toolchain.toml lists only clippy and rustfmt, a Rust whose rustc
+  # and cargo run.
   live-rust:
     command: 'node scripts/live-rust.ts'
     inputs:
-      - 'setups.json'
+      - 'release.json'
       - '@group(sources)'
       - '@group(pins)'
+    tags: [check-live]
+    options: {cache: false, runInCI: false}
+  # live-devenv: the answered devenv, installed with its Nix on Linux on
+  # X64 and on ARM64, enters a tree's devenv.nix, and is removed with /nix.
+  # It needs a container engine, `docker`, on any host but a Linux one that
+  # holds no /nix.
+  live-devenv:
+    command: 'node scripts/live-devenv.ts'
+    inputs:
+      - 'release.json'
+      - '@group(sources)'
+      - '@group(pins)'
+      - '/devenv.yaml'
     tags: [check-live]
     options: {cache: false, runInCI: false}

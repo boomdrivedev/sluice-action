@@ -1,14 +1,17 @@
 // One folder for each run, under $RUNNER_TEMP with mode 0700, which holds
-// every file the action writes: sluice, proto's home, the clone, the
-// run's report and its checkout file, or the sign action's reports and
+// every file the action writes: sluice, proto's home, Nix's release and
+// profile, the clone, the run's report and its checkout file, or the sign action's reports and
 // signatures. The main step saves its path and the run's facts to
 // $GITHUB_STATE as it goes; the post step, which the runner runs after
 // every other step whatever they came to, reads them back from STATE_* and
-// removes the folder, so nothing the action wrote outlives the job.
+// removes the folder, so nothing the action wrote outlives the job. The
+// one thing outside it is /nix, the store of a Nix that the run installed,
+// which the state names too.
 
 import { join } from "node:path";
 import { accept, type Checked, refuse } from "./checked.ts";
 import type { System } from "./system.ts";
+import type { SetupEnvironment } from "./variables.ts";
 import { fileCommand, warning } from "./workflow.ts";
 
 /** The names the main step saves to $GITHUB_STATE, which the post step reads as STATE_<name>. */
@@ -21,8 +24,12 @@ export const stateNames = {
   artifact: "artifact",
   /** Whether `sluice job run` was given --own-machine: `true` or `false`. */
   ownMachine: "own_machine",
-  /** `true` once the pool's setup, proto, is installed in the run's proto home. */
-  proto: "proto",
+  /** The setups' folders in the order of PATH, one to a line, once every setup is installed. */
+  path: "path",
+  /** The run's proto home, once every setup is installed, where the pool names proto. */
+  protoHome: "proto_home",
+  /** `true` from before Nix's installer starts: /nix is the run's own. */
+  nix: "nix",
 } as const;
 
 const prefix = "sluice-action-";
@@ -33,6 +40,8 @@ export interface RunFolder {
   readonly bin: string;
   /** PROTO_HOME: bin/proto, bin/proto-shim, shims/, tools/. */
   readonly proto: string;
+  /** Nix's archive, its release/ as extracted, and the home/ its profile is in. */
+  readonly nix: string;
   /** The repository, sluice's working folder. */
   readonly clone: string;
   /** `sluice job run --out`, the report. */
@@ -46,6 +55,7 @@ export function layout(root: string): RunFolder {
     root,
     bin: join(root, "bin"),
     proto: join(root, "proto"),
+    nix: join(root, "nix"),
     clone: join(root, "clone"),
     out: join(root, "out"),
     checkout: join(root, "checkout"),
@@ -56,6 +66,14 @@ export function layout(root: string): RunFolder {
 export async function saveState(system: System, name: string, value: string): Promise<void> {
   const state = system.environment().GITHUB_STATE ?? "";
   await system.appendFile(state, fileCommand(name, value));
+}
+
+/** Saves what the pool's setups give, for the post step's `sluice job release`. */
+export async function saveSetup(system: System, setup: SetupEnvironment): Promise<void> {
+  if (setup.path.length > 0) await saveState(system, stateNames.path, setup.path.join("\n"));
+  if (setup.protoHome !== undefined) {
+    await saveState(system, stateNames.protoHome, setup.protoHome);
+  }
 }
 
 /** The runner's files and folder that the run needs, refused where the runner gives none. */
@@ -87,8 +105,10 @@ export interface RunState {
   /** The artifact the report is kept as; undefined where none was named. */
   readonly artifact: string | undefined;
   readonly ownMachine: boolean;
-  /** Whether proto is installed in the run's proto home, for `sluice job run` and `sluice job release`. */
-  readonly proto: boolean;
+  /** What the pool's setups gave `sluice job run`, for `sluice job release`. */
+  readonly setup: SetupEnvironment;
+  /** Whether /nix is the run's own, whole or half made. */
+  readonly nix: boolean;
 }
 
 /** Whether a path is a folder the main step made: one of the action's own, right under $RUNNER_TEMP. */
@@ -120,7 +140,11 @@ export function readRunState(env: Readonly<Record<string, string>>): Checked<Run
     sluice: state(stateNames.sluice),
     artifact: state(stateNames.artifact),
     ownMachine: state(stateNames.ownMachine) === "true",
-    proto: state(stateNames.proto) === "true",
+    setup: {
+      path: state(stateNames.path)?.split("\n") ?? [],
+      protoHome: state(stateNames.protoHome),
+    },
+    nix: state(stateNames.nix) === "true",
   });
 }
 
