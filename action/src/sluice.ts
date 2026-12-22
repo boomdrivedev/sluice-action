@@ -79,18 +79,136 @@ export function signArgs(target: Target, from: string, out: string): string[] {
   return ["job", "sign", ...targetArgs(target), "--from", from, "--out", out];
 }
 
-/** The pool's setup, as `sluice job setup --json` names it. */
+/** One system's archive of a release, or its path in the Nix store, checked by its SHA-256. */
+export type SetupArchive = {
+  /** The system it runs on, as sluice names it: `linux` or `macos`, and `x86_64` or `aarch64`. */
+  readonly os: string;
+  readonly arch: string;
+  /** Of an archive's bytes, or of a store path's NAR, in lowercase hexadecimal. */
+  readonly sha256: string;
+} & (
+  | {
+      readonly kind: "url";
+      readonly url: string;
+      /** The archive's file name, the last segment of its address. */
+      readonly file: string;
+    }
+  | { readonly kind: "store"; readonly storePath: string }
+);
+
+/** One release that a setup installs. */
+export interface SetupRelease {
+  readonly name: string;
+  readonly version: string;
+  readonly archives: readonly SetupArchive[];
+}
+
+/** One setup of the pool's chain. */
+export interface NamedSetup {
+  readonly name: string;
+  /** The earlier setup of the chain that gives this one, which is then not installed. */
+  readonly givenBy: string | undefined;
+  /** Its releases, in the order of their install. */
+  readonly installs: readonly SetupRelease[];
+}
+
+/** The pool's setup, as `sluice job setup --json` answers it. */
 export interface PoolSetup {
   readonly pool: string;
-  /** The setup's names, in the order of their install. */
-  readonly setup: readonly string[];
+  /** The pool's setups, in the order of their install; none where the pool names none. */
+  readonly setup: readonly NamedSetup[];
+}
+
+const digestForm = /^[0-9a-f]{64}$/;
+const fileForm = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;
+const storePathForm = /^\/nix\/store\/[0-9a-z]{32}-[A-Za-z0-9+._?=-]+$/;
+
+function isWord(value: unknown): value is string {
+  return typeof value === "string" && value !== "";
+}
+
+const shown = (value: unknown) => JSON.stringify(value) ?? "missing";
+
+/** The file name an https address ends in, or undefined where it is no such address. */
+function fileOf(url: unknown): string | undefined {
+  if (typeof url !== "string" || !URL.canParse(url)) return undefined;
+  const { protocol, pathname } = new URL(url);
+  const file = pathname.slice(pathname.lastIndexOf("/") + 1);
+  return protocol === "https:" && fileForm.test(file) ? file : undefined;
+}
+
+function readArchive(value: unknown, what: string): Checked<SetupArchive> {
+  if (!isObject(value)) return refuse(`${what} is not an object`);
+  const { os, arch, sha256, url, store_path: storePath } = value;
+  if (!isWord(os) || !isWord(arch)) return refuse(`${what} names no os and arch`);
+  const which = `${what} for ${os} on ${arch}`;
+  if (typeof sha256 !== "string" || !digestForm.test(sha256)) {
+    return refuse(`${which} has no sha256 of 64 lowercase hexadecimal digits: ${shown(sha256)}`);
+  }
+  if ((url === undefined) === (storePath === undefined)) {
+    return refuse(`${which} has ${url === undefined ? "neither" : "both"} a url and a store_path`);
+  }
+  if (url !== undefined) {
+    const file = fileOf(url);
+    if (typeof url !== "string" || file === undefined) {
+      return refuse(`${which} has a url that is no https address of a file: ${shown(url)}`);
+    }
+    return accept({ os, arch, sha256, kind: "url", url, file });
+  }
+  if (typeof storePath !== "string" || !storePathForm.test(storePath)) {
+    return refuse(
+      `${which} has a store_path that is not one path right under /nix/store: ${shown(storePath)}`,
+    );
+  }
+  return accept({ os, arch, sha256, kind: "store", storePath });
+}
+
+/** Reads each item of a list by one reader, refusing the list at the first item refused. */
+function readEach<T>(items: readonly unknown[], read: (item: unknown) => Checked<T>): Checked<T[]> {
+  const got: T[] = [];
+  for (const item of items) {
+    const one = read(item);
+    if (!one.ok) return one;
+    got.push(one.value);
+  }
+  return accept(got);
+}
+
+function readInstall(value: unknown, setup: string): Checked<SetupRelease> {
+  if (!isObject(value) || !isWord(value.name) || !isWord(value.version)) {
+    return refuse(`the setup ${setup} installs a release with no name and version`);
+  }
+  const { name, version } = value;
+  const what = `the archive of ${name} ${version}`;
+  if (!Array.isArray(value.archives)) return refuse(`${name} ${version} has no list of archives`);
+  const archives = readEach(value.archives, (each) => readArchive(each, what));
+  return archives.ok ? accept({ name, version, archives: archives.value }) : archives;
+}
+
+function readSetup(value: unknown): Checked<NamedSetup> {
+  if (!isObject(value) || !isWord(value.name)) {
+    return refuse(`its setup holds one that is not an object with a name: ${shown(value)}`);
+  }
+  const { name, given_by: givenBy } = value;
+  if (givenBy !== null && !isWord(givenBy)) {
+    return refuse(`the setup ${name}'s given_by is neither null nor a name: ${shown(givenBy)}`);
+  }
+  if (!Array.isArray(value.installs)) {
+    return refuse(`the setup ${name} has no list of installs: ${shown(value.installs)}`);
+  }
+  const installs = readEach(value.installs, (each) => readInstall(each, name));
+  if (!installs.ok) return installs;
+  return accept({ name, givenBy: givenBy ?? undefined, installs: installs.value });
 }
 
 /**
- * Reads `sluice job setup --json`'s answer: an exit other than 0 is
- * refused naming the command, its exit code and its standard error, and
- * an answer of another form naming the command, its exit code, what it
- * printed and its standard error.
+ * Reads `sluice job setup --json`'s answer, which holds every fact of each
+ * release: an exit other than 0 is refused naming the command, its exit
+ * code and its standard error, and an answer of another form naming what
+ * is wrong, what the command printed and its standard error. The addresses,
+ * file names and store paths it answers are safe as a program's arguments.
+ * A key it does not know, and each setup's `entering`, which `sluice job
+ * run` runs, are ignored.
  */
 export function readSetupAnswer(ran: Ran): Checked<PoolSetup> {
   if (ran.code !== 0) return refuse(exited("sluice job setup", ran));
@@ -105,12 +223,9 @@ export function readSetupAnswer(ran: Ran): Checked<PoolSetup> {
     return refused("it is not JSON");
   }
   if (!isObject(parsed)) return refused("it is not a JSON object");
-  if (typeof parsed.pool !== "string" || parsed.pool === "") {
-    return refused("it names no pool");
-  }
-  const setup = parsed.setup;
-  if (!Array.isArray(setup) || !setup.every((name) => typeof name === "string" && name !== "")) {
-    return refused("its setup is not a list of names");
-  }
-  return accept({ pool: parsed.pool, setup: setup as string[] });
+  if (!isWord(parsed.pool)) return refused("it names no pool");
+  if (!Array.isArray(parsed.setup)) return refused("its setup is not a list");
+  const setup = readEach(parsed.setup, readSetup);
+  if (!setup.ok) return refused(setup.words);
+  return accept({ pool: parsed.pool, setup: setup.value });
 }

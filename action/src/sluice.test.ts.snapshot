@@ -1,24 +1,94 @@
 exports[`sluice job setup's answer's table of wrong cases 1`] = `
 {
-  "case": "a-list",
+  "case": "a-digest-that-is-no-sha-256",
   "answer": {
     "ok": false,
-    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not a JSON object: \\"[\\\\\\"proto\\\\\\"]\\", and its standard error: \\"\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: the archive of proto 0.64.2 for linux on x86_64 has no sha256 of 64 lowercase hexadecimal digits: \\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\": \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"version\\\\\\":\\\\\\"0.64.2\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"url\\\\\\":\\\\\\"https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz\\\\\\",\\\\\\"sha256\\\\\\":\\\\\\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\\\\\"}]}],\\\\\\"entering\\\\\\":null}]}\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 10`] = `
 {
-  "case": "no-setup",
+  "case": "a-url-with-no-file-name",
   "answer": {
     "ok": false,
-    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\"}\\", and its standard error: \\"\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: the archive of proto 0.64.2 for linux on x86_64 has a url that is no https address of a file: \\"https://example.com/proto/\\": \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"version\\\\\\":\\\\\\"0.64.2\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"url\\\\\\":\\\\\\"https://example.com/proto/\\\\\\",\\\\\\"sha256\\\\\\":\\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\\"}]}],\\\\\\"entering\\\\\\":null}]}\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 11`] = `
+{
+  "case": "an-answer-with-words-on-standard-error",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"\\", and its standard error: \\"sluice job setup: --json writes nothing where the policy is read from a file it cannot parse\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 12`] = `
+{
+  "case": "an-archive-with-a-url-and-a-store-path",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: the archive of proto 0.64.2 for linux on x86_64 has both a url and a store_path: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"version\\\\\\":\\\\\\"0.64.2\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"url\\\\\\":\\\\\\"https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz\\\\\\",\\\\\\"sha256\\\\\\":\\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\\",\\\\\\"store_path\\\\\\":\\\\\\"/nix/store/hjx1wsj7r5zgmzsj3fw9r5g4qafxhj45-devenv-2.4.0\\\\\\"}]}],\\\\\\"entering\\\\\\":null}]}\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 13`] = `
+{
+  "case": "an-empty-pool",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it names no pool: \\"{\\\\\\"pool\\\\\\":\\\\\\"\\\\\\",\\\\\\"setup\\\\\\":[]}\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 14`] = `
+{
+  "case": "an-exit-with-no-words",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 2"
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 15`] = `
+{
+  "case": "lines-for-a-person",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"proto\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 16`] = `
+{
+  "case": "no-pool",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it names no pool: \\"{\\\\\\"setup\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"version\\\\\\":\\\\\\"0.64.2\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"url\\\\\\":\\\\\\"https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz\\\\\\",\\\\\\"sha256\\\\\\":\\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\\"}]}],\\\\\\"entering\\\\\\":null}]}\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 17`] = `
+{
+  "case": "no-setup",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\"}\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 18`] = `
 {
   "case": "nothing-printed",
   "answer": {
@@ -30,6 +100,26 @@ exports[`sluice job setup's answer's table of wrong cases 11`] = `
 
 exports[`sluice job setup's answer's table of wrong cases 2`] = `
 {
+  "case": "a-list",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not a JSON object: \\"[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"version\\\\\\":\\\\\\"0.64.2\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"url\\\\\\":\\\\\\"https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz\\\\\\",\\\\\\"sha256\\\\\\":\\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\\"}]}],\\\\\\"entering\\\\\\":null}]\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 3`] = `
+{
+  "case": "a-missing-digest",
+  "answer": {
+    "ok": false,
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: the archive of proto 0.64.2 for linux on x86_64 has no sha256 of 64 lowercase hexadecimal digits: missing: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"version\\\\\\":\\\\\\"0.64.2\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"url\\\\\\":\\\\\\"https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz\\\\\\"}]}],\\\\\\"entering\\\\\\":null}]}\\", and its standard error: \\"\\""
+  }
+}
+`;
+
+exports[`sluice job setup's answer's table of wrong cases 4`] = `
+{
   "case": "a-policy-with-no-such-pool",
   "answer": {
     "ok": false,
@@ -38,72 +128,52 @@ exports[`sluice job setup's answer's table of wrong cases 2`] = `
 }
 `;
 
-exports[`sluice job setup's answer's table of wrong cases 3`] = `
+exports[`sluice job setup's answer's table of wrong cases 5`] = `
 {
   "case": "a-setup-holding-a-number",
   "answer": {
     "ok": false,
-    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[\\\\\\"proto\\\\\\",4]}\\", and its standard error: \\"\\""
-  }
-}
-`;
-
-exports[`sluice job setup's answer's table of wrong cases 4`] = `
-{
-  "case": "a-setup-that-is-a-name",
-  "answer": {
-    "ok": false,
-    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list of names: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":\\\\\\"proto\\\\\\"}\\", and its standard error: \\"\\""
-  }
-}
-`;
-
-exports[`sluice job setup's answer's table of wrong cases 5`] = `
-{
-  "case": "an-answer-with-words-on-standard-error",
-  "answer": {
-    "ok": false,
-    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"\\", and its standard error: \\"sluice job setup: --json writes nothing where the policy is read from a file it cannot parse\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup holds one that is not an object with a name: 4: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"version\\\\\\":\\\\\\"0.64.2\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"url\\\\\\":\\\\\\"https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz\\\\\\",\\\\\\"sha256\\\\\\":\\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\\"}]}],\\\\\\"entering\\\\\\":null},4]}\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 6`] = `
 {
-  "case": "an-empty-pool",
+  "case": "a-setup-that-is-a-name-alone",
   "answer": {
     "ok": false,
-    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it names no pool: \\"{\\\\\\"pool\\\\\\":\\\\\\"\\\\\\",\\\\\\"setup\\\\\\":[]}\\", and its standard error: \\"\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup holds one that is not an object with a name: \\"proto\\": \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[\\\\\\"proto\\\\\\"]}\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 7`] = `
 {
-  "case": "an-exit-with-no-words",
+  "case": "a-setup-that-is-a-name",
   "answer": {
     "ok": false,
-    "words": "sluice job setup exited 2"
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: its setup is not a list: \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":\\\\\\"proto\\\\\\"}\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 8`] = `
 {
-  "case": "lines-for-a-person",
+  "case": "a-store-path-outside-the-store",
   "answer": {
     "ok": false,
-    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it is not JSON: \\"proto\\", and its standard error: \\"\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: the archive of devenv 2.4.0 for linux on x86_64 has a store_path that is not one path right under /nix/store: \\"/nix/store/../../etc/devenv\\": \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"devenv\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"devenv\\\\\\",\\\\\\"version\\\\\\":\\\\\\"2.4.0\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"sha256\\\\\\":\\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\\",\\\\\\"store_path\\\\\\":\\\\\\"/nix/store/../../etc/devenv\\\\\\"}]}],\\\\\\"entering\\\\\\":[\\\\\\"devenv\\\\\\",\\\\\\"print-dev-env\\\\\\"]}]}\\", and its standard error: \\"\\""
   }
 }
 `;
 
 exports[`sluice job setup's answer's table of wrong cases 9`] = `
 {
-  "case": "no-pool",
+  "case": "a-url-that-is-http",
   "answer": {
     "ok": false,
-    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: it names no pool: \\"{\\\\\\"setup\\\\\\":[\\\\\\"proto\\\\\\"]}\\", and its standard error: \\"\\""
+    "words": "sluice job setup exited 0 and answered no {\\"pool\\":\\"<name>\\",\\"setup\\":[...]}: the archive of proto 0.64.2 for linux on x86_64 has a url that is no https address of a file: \\"http://example.com/proto.tar.xz\\": \\"{\\\\\\"pool\\\\\\":\\\\\\"github\\\\\\",\\\\\\"setup\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"given_by\\\\\\":null,\\\\\\"installs\\\\\\":[{\\\\\\"name\\\\\\":\\\\\\"proto\\\\\\",\\\\\\"version\\\\\\":\\\\\\"0.64.2\\\\\\",\\\\\\"archives\\\\\\":[{\\\\\\"os\\\\\\":\\\\\\"linux\\\\\\",\\\\\\"arch\\\\\\":\\\\\\"x86_64\\\\\\",\\\\\\"url\\\\\\":\\\\\\"http://example.com/proto.tar.xz\\\\\\",\\\\\\"sha256\\\\\\":\\\\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\\"}]}],\\\\\\"entering\\\\\\":null}]}\\", and its standard error: \\"\\""
   }
 }
 `;

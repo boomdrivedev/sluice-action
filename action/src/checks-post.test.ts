@@ -7,6 +7,12 @@ import { readZip } from "./zip.ts";
 const run = "/t/sluice-action-1";
 const sluice = `${run}/bin/sluice`;
 const twirp = "https://results.example/twirp/github.actions.results.api.v1.ArtifactService";
+const setupFolders = [
+  `${run}/proto/shims`,
+  `${run}/proto/bin`,
+  "/nix/store/hjx1wsj7r5zgmzsj3fw9r5g4qafxhj45-devenv-2.4.0/bin",
+  `${run}/nix/home/.nix-profile/bin`,
+];
 const upload = "https://blob.example/report.zip?sig=x";
 const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const runtime = `${part({})}.${part({ scp: "Actions.Results:r:j" })}.s`;
@@ -34,7 +40,8 @@ function runner(given: Post = {}): FakeSystem {
     STATE_sluice: sluice,
     STATE_artifact: "sluice-run",
     STATE_own_machine: "true",
-    STATE_proto: "true",
+    STATE_path: setupFolders.slice(0, 2).join("\n"),
+    STATE_proto_home: `${run}/proto`,
     ...given.state,
     ...given.env,
   });
@@ -110,11 +117,86 @@ test("after the repository's own steps, the post step releases the checkout in t
 });
 
 test("after a run that installed no setup, the release has the run's bin alone before PATH", async () => {
-  const system = runner({ state: { STATE_proto: "" } });
+  const system = runner({ state: { STATE_path: "", STATE_proto_home: "" } });
   assert.equal(await checksPost(system), 0);
   const [release] = system.actsOf("run");
   assert.equal(release?.env.PATH, `${run}/bin:/usr/bin`);
   assert.equal(release?.env.PROTO_HOME, undefined);
+});
+
+/** The programs run and the folders removed, in their order. */
+function order(system: FakeSystem): string[] {
+  return system.acts.flatMap((act) =>
+    act.kind === "run"
+      ? [[act.program, ...act.args].slice(0, 4).join(" ")]
+      : act.kind === "remove"
+        ? [`remove ${act.path}`]
+        : [],
+  );
+}
+
+/** The runner after a main step that installed a chain with Nix, whose sudo removes as root does. */
+function afterNix(given: Post = {}): FakeSystem {
+  const system = runner({
+    ...given,
+    state: { STATE_path: setupFolders.join("\n"), STATE_nix: "true", ...given.state },
+  });
+  system.placeFolder("/nix/store");
+  system.programs.set("sudo", (args, _options, fake) => {
+    for (const path of [...fake.folders.keys()]) {
+      if (path === args[2] || path.startsWith(`${args[2]}/`)) fake.folders.delete(path);
+    }
+    return { code: 0, stdout: "", stderr: "" };
+  });
+  return system;
+}
+
+test("after a chain, the release has the folders and PROTO_HOME the run had, and then /nix goes", async () => {
+  const system = afterNix();
+  assert.equal(await checksPost(system), 0);
+  const [release] = system.actsOf("run");
+  assert.equal(release?.env.PATH, [`${run}/bin`, ...setupFolders, "/usr/bin"].join(":"));
+  assert.equal(release?.env.PROTO_HOME, `${run}/proto`);
+  assert.deepEqual(order(system), [
+    `${sluice} job release --checkout`,
+    `remove ${run}`,
+    "sudo rm -rf /nix",
+  ]);
+  assert.equal(system.modeOf("/nix"), undefined);
+});
+
+test("after a main step that failed in Nix's install, the half-made /nix goes", async () => {
+  const system = afterNix({
+    state: { STATE_path: "", STATE_proto_home: "" },
+    report: false,
+    checkout: false,
+  });
+  assert.equal(await checksPost(system), 0);
+  assert.equal(order(system).at(-1), "sudo rm -rf /nix");
+  assert.equal(system.modeOf("/nix"), undefined);
+  assert.equal(system.modeOf(run), undefined);
+});
+
+test("a /nix that the main step did not make is left as it was", async () => {
+  const system = afterNix({ state: { STATE_path: "", STATE_proto_home: "", STATE_nix: "" } });
+  assert.equal(await checksPost(system), 0);
+  assert.deepEqual(order(system), [`${sluice} job release --checkout`, `remove ${run}`]);
+  assert.equal(system.modeOf("/nix/store"), 0o755);
+});
+
+test("a /nix that cannot be removed fails the step, naming /nix and the words, after a release that failed too", async () => {
+  const system = afterNix({ release: { code: 1, stderr: "not released\n" } });
+  system.programs.set("sudo", () => ({
+    code: 1,
+    stdout: "",
+    stderr: "rm: cannot remove '/nix': Device or resource busy\n",
+  }));
+  assert.equal(await checksPost(system), 1);
+  assert.deepEqual(system.printed.slice(-2), [
+    "::error::sluice job release exited 1: not released",
+    "::error::the removal of /nix, the Nix that sluice-action installed, exited 1: rm: cannot remove '/nix': Device or resource busy",
+  ]);
+  assert.equal(system.modeOf(run), undefined);
 });
 
 test("a main step that installed no sluice runs no sluice command and keeps no report", async () => {

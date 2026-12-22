@@ -177,15 +177,15 @@ It runs in this order:
    machine, and checks its SHA-256.
 2. It clones the repository into a folder of its own under `$RUNNER_TEMP`,
    at the run's commit, or the pull request's head.
-3. It runs `sluice job setup`, and installs each setup that the pool's
-   policy names, or proto where it names none (below).
+3. It runs `sluice job setup`, and installs each setup that it answers,
+   none where the pool names none (below).
 4. It runs `sluice job run`. On a runner that GitHub hosts
    (`RUNNER_ENVIRONMENT` is `github-hosted`), it passes `--own-machine`,
    and on no other runner.
 5. Its post step runs after every other step of the job, whatever they
    came to. It runs `sluice job release` with the same `--own-machine`,
    keeps the run's report on the workflow run, and removes the action's
-   folder.
+   folder, and `/nix` where the action installed Nix.
 
 No program that the action runs sees the action's inputs, the runner's
 runtime token or the job's identity token request. The action saves no
@@ -212,24 +212,38 @@ runner.
 
 ### Setups
 
-The pool's policy names the setup of its machines, and `sluice job setup`
-reads it. The action knows one setup:
+The pool's policy names the setup of its machines, one name or a chain
+such as `["devenv", "proto"]`, and `sluice job setup` answers it. The
+answer gives each setup's version, the address of its archive for each
+system, and the SHA-256 of each. The action keeps no list of its own. It
+installs these setups:
 
-- `proto`: the proto release that `action/setups.json` pins, downloaded
-  for the runner's machine and checked by its SHA-256. Its home is in the
-  action's own folder. `PROTO_HOME` and proto's `shims` and `bin` reach
-  `sluice job run` and every later step of the job. The action runs no
-  proto command: sluice's equipping of the checkout installs the
-  checkout's `.prototools` pins.
+| Setup | Runs on | What the action installs |
+|---|---|---|
+| `proto` | Linux on X64 or ARM64, macOS on ARM64 | proto's archive, into a proto home in the action's own folder. sluice's equipping of the checkout installs the checkout's `.prototools` pins there. |
+| `nix` | Linux on X64 or ARM64 | Nix's archive, by its own installer, for the runner's user: no daemon, no channel and no change to a shell profile. |
+| `devenv` | Linux on X64 or ARM64 | Nix, as above, and then devenv's store path from `cache.nixos.org`, only where that cache's key signed it. |
 
-The action refuses any other setup, such as `nix` or `devenv`, before it
-downloads one, and no checks run.
-
-Where the pool names no setup, the action installs proto all the same,
-from the same pin, and says so in the step's log. sluice 0.133.0 refuses
-a pool's `setup` key, so a repository whose hosts run it cannot name
-proto for its pool. The release of the action that takes sluice's next
-release removes this, and a pool that needs proto then names it.
+- **Digests:** a setup whose SHA-256 differs from the answer's fails the
+  step, naming the archive or store path and both digests, and no checks
+  run.
+- **A chain:** the action installs the setups in their order, each with
+  the ones before it on its `PATH`. It does not install a setup that an
+  earlier one gives, such as devenv's own proto. It enters none of them:
+  `sluice job run` does that in the checkout.
+- **Later steps:** once every setup is checked, their folders are on the
+  job's `PATH`, a later setup's before an earlier one's. Where the chain
+  names proto, `PROTO_HOME` names its home. `sluice job run` and every
+  later step of the job see both.
+- **No setup:** a pool that names no setup gets none. Its checks run in
+  the job's own environment. A pool whose checks need proto names it.
+- **Nix:** Nix comes only from a pool that names `nix` or `devenv`. Its
+  store is `/nix`, which the post step removes with the job. A runner that
+  already holds a `/nix` is refused for such a pool, and its `/nix` is
+  left as it was.
+- **Refused first:** the action refuses a setup that it cannot install on
+  the runner, such as `devenv` on macOS, before it downloads any setup,
+  and no checks run.
 
 ## The sign action
 

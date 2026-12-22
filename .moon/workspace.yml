@@ -9,15 +9,18 @@
 # hand and no gate requires:
 #   check-fast    format, lint, typecheck and each project's tests
 #   check-live    the live tier, the checks that read the network, never
-#                 cached and never run in CI: action:live-rust
+#                 cached and never run in CI: action:live-rust and
+#                 action:live-devenv
 # The projects and their tasks:
 #   root          format (treefmt), lint (statix) and lint-actions
 #                 (actionlint over the workflows)
 #   action        lint (Biome), typecheck (tsc), release (the pin of
 #                 sluice, check-release.ts), test (the unit tests) and
-#                 test-seam (the seam suite), live-rust (the pinned
-#                 proto's Rust, live-rust.ts), and install (npm ci),
-#                 untagged, which typecheck and the tests depend on
+#                 test-seam (the seam suite), live-rust (the Rust of the
+#                 proto that the pinned sluice answers, live-rust.ts),
+#                 live-devenv (its devenv on Linux, live-devenv.ts), and
+#                 install (npm ci), untagged, which typecheck and the
+#                 tests depend on
 # A task whose inputs are identical to a run that passed on this host, in
 # any worktree, replays from .moon/cache/outputs (a link into the git
 # common dir, made by devenv.nix), so every task's inputs name everything
