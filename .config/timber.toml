@@ -1,64 +1,26 @@
-# timber's policy for sluice-action, read by timber at a landed revision:
-# the action as one component with no outputs, what accepts a version, and
-# the draft GitHub release that follows stable
-# (`a-timber-action-release-is-listed-by-a-maintainers-publish-of-its-draft@c5e6f8e4d972`,
-# in the form of timber-action's). No file of the tree carries the
-# action's version: timber's publish, the one step of
-# .github/workflows/timber.yml at each push of main, names each and tags
-# the commit that main landed (`no-file-of-a-tree-carries-a-version`,
-# `a-versions-tag-names-the-commit-that-main-landed`). Each version's tree
-# names the sluice it installs in action/release.json, so a release names
-# its sluice at its tag.
-
-# sluice-action: its paths are what a caller's run reads, each action's
-# metadata, the root's and sign/'s, and action/**, which holds the code,
-# the pin of sluice, the setups and the manifest whose `type: module` Node
-# reads. So each landing that changes what a caller runs makes a version,
-# and a landing of the README, the specs or the workflows makes none. The
-# action is its tree at a tag, with no build, so the component has no
-# outputs. The prefix `v` gives the tags `v<x.y.z>` beside the major tag
-# `v<x>` that callers name.
+# The paths are what a caller's run reads. The action runs from its tree at a
+# tag, with no build, so it has no outputs.
 [[component]]
 name = "sluice-action"
 outputs = []
 paths = ["action.yml", "*/action.yml", "action/**"]
 prefix = "v"
 
-# The first version is 1.0.0, so the first release's apply sets v1, the
-# major tag the README's workflows name
-# (`timbers-action-is-a-github-marketplace-action`, point 3). timber's
-# given 0.1.0 would set v0, which no caller names. The bump is timber's
-# given one: a feature bumps the minor version, and a breaking change the
-# major.
+# The first release's apply then sets v1, the major tag that the README's
+# workflows name; timber's own 0.1.0 would set v0.
 [version]
 initial = "1.0.0"
 
-# main's timber job, the workflow identity of .github/workflows/timber.yml
-# on main, which publishes each landing and follows it, and applies each
-# installation the cloud dispatches: the provenance of each version and
-# the promotion of beta.
 [signers.main]
 workflow = "https://github.com/boomdrivedev/sluice-action/.github/workflows/timber.yml@refs/heads/main"
 kinds = ["provenance", "promotion"]
 
-# A version is accepted only with main's provenance: timber's publish on
-# main named it and rendered its notes. The action has no build, so no
-# verdict is asked.
 [acceptance]
 require = [{ kind = "provenance", signers = ["main"] }]
 
-# Each release gets a draft GitHub release from stable, which stays as
-# timber gives it, manual and bound to beta: a person's move to a version
-# beta took. The apply makes the tag's release a draft with the version's
-# notes and no asset, and sets v<major> to the version's commit; a
-# maintainer publishes the draft from its page, with "Publish this Action
-# to the GitHub Marketplace" chosen, which lists it
-# (`a-timber-action-release-is-listed-by-a-maintainers-publish-of-its-draft@c5e6f8e4d972`,
-# `a-github-release-target-runs-gh-with-a-token-read-at-use@da70db01bf2f`).
-# Its apply runs in timber.yml's job, in the GitHub environment `github`,
-# whose secret TIMBER_CREDENTIALS holds the line
-# `sluice-action-releases=<token>`: a token that may write the
-# repository's releases and tags, the operator's.
+# The apply drafts the tag's release and sets v<major>; a maintainer publishes the
+# draft from its page, which lists it on the Marketplace. The credential is a line
+# of the secret TIMBER_CREDENTIALS: a token that writes releases and tags.
 [installations.sluice-action.github]
 channel = "stable"
 runs = { ci = "github-actions" }

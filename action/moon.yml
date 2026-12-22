@@ -1,14 +1,5 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# The actions: the TypeScript that `runs.using: node24` runs as it is
-# tagged, with no build and no runtime dependency, for the checks action
-# (action.yml) and the sign action (sign/action.yml), and the scripts that
-# move the pin of sluice and check it. Its dev dependencies, TypeScript,
-# Node's types and the YAML reader of the metadata test, are
-# package.json's, locked by package-lock.json and installed by the install
-# task, which each task that reads them depends on. The release task, the
-# gate's check of the pin, reads none of them. One task per check, each
-# with the inputs it reads and nothing else.
 language: 'typescript'
 layer: 'application'
 
@@ -18,14 +9,10 @@ fileGroups:
   pins: ['/.prototools', '/devenv.nix', '/devenv.lock']
 
 tasks:
-  # No tag: it checks nothing. It installs the dev dependencies exactly as
-  # package-lock.json locks them, into node_modules, every time it runs.
   install:
     command: 'npm ci --no-audit --no-fund'
     inputs: ['@group(manifest)', '@group(pins)']
     options: {cache: false}
-  # Biome's recommended rules over the action's TypeScript and JSON, by the
-  # root biome.json.
   lint:
     command: 'biome lint .'
     inputs:
@@ -36,7 +23,6 @@ tasks:
       - '/biome.json'
       - '@group(pins)'
     tags: [check-fast, check-static]
-  # tsc refuses any syntax Node cannot strip (erasableSyntaxOnly).
   typecheck:
     command: 'node_modules/.bin/tsc --noEmit'
     deps: ['install']
@@ -46,10 +32,7 @@ tasks:
       - 'tsconfig.json'
       - '@group(pins)'
     tags: [check-fast, check-static]
-  # The pin: action/release.json names one sluice release or fix build
-  # with the SHA-256 of each of its three archives and not 0.0.0, and
-  # package.json names no version (sluice-install). It imports nothing
-  # from node_modules, so it depends on no install.
+  # Imports nothing from node_modules, so it depends on no install.
   release:
     command: 'node scripts/check-release.ts'
     inputs:
@@ -58,8 +41,7 @@ tasks:
       - '@group(sources)'
       - '@group(pins)'
     tags: [check-fast, check-static]
-  # The unit tests, which start no process: every `*.test.ts` but the seam
-  # suite's.
+  # Every test but the seam suite's, starting no process.
   test:
     command: 'node --test "src/**/!(*.seam).test.ts" "scripts/**/*.test.ts"'
     deps: ['install']
@@ -74,9 +56,7 @@ tasks:
       - '@group(manifest)'
       - '@group(pins)'
     tags: [check-fast]
-  # The seam suite, against both profiles of `System`: it runs a real
-  # program and signals it, serves bytes and a redirect on 127.0.0.1, and
-  # writes and removes files.
+  # Runs a real program and signals it, and serves on 127.0.0.1.
   test-seam:
     command: 'node --test "src/**/*.seam.test.ts"'
     deps: ['install']
@@ -85,13 +65,7 @@ tasks:
       - '@group(manifest)'
       - '@group(pins)'
     tags: [check-fast]
-  # The live tier, which reads the network: run by hand, required by no
-  # gate, never cached and never run in CI. Each check asks the pinned
-  # sluice for a setup and installs it as the checks action does
-  # (pool-setup), and imports nothing from node_modules, so it depends on
-  # no install. live-rust: the answered proto installs, from a tree whose
-  # rust-toolchain.toml lists only clippy and rustfmt, a Rust whose rustc
-  # and cargo run.
+  # Reads the network, and is run by hand. Imports nothing from node_modules.
   live-rust:
     command: 'node scripts/live-rust.ts'
     inputs:
@@ -100,10 +74,8 @@ tasks:
       - '@group(pins)'
     tags: [check-live]
     options: {cache: false, runInCI: false}
-  # live-devenv: the answered devenv, installed with its Nix on Linux on
-  # X64 and on ARM64, enters a tree's devenv.nix, and is removed with /nix.
-  # It needs a container engine, `docker`, on any host but a Linux one that
-  # holds no /nix.
+  # Reads the network, and is run by hand. Needs `docker` on any host but a
+  # Linux one that holds no /nix.
   live-devenv:
     command: 'node scripts/live-devenv.ts'
     inputs:
