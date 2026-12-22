@@ -33,7 +33,7 @@ names the claims that bind what it touches.
 
 ## 5. The live checks
 
-- [ ] 5.1 Write `action/scripts/live-answer.ts`, which answers the pinned sluice's setup for a chain (design.md, decision 8). Take proto from it in `action/scripts/live-rust.ts`, and drop that script's check of the other systems' archives. Check: `devenv shell -- moon run action:live-rust`.
+- [x] 5.1 Write `action/scripts/live-answer.ts`, which answers the pinned sluice's setup for a chain (design.md, decision 8). Take proto from it in `action/scripts/live-rust.ts`, and drop that script's check of the other systems' archives. Check: `devenv shell -- moon run action:live-rust`.
 - [ ] 5.2 Write `action/scripts/live-devenv.ts` and the task `action:live-devenv` in `action/moon.yml`, tagged `check-live`, never cached and never run in CI (design.md, decision 8). It removes all that it wrote, its containers too. Check, on a host with a container engine: `devenv shell -- moon run action:live-devenv`.
 
 ## 6. The list goes
