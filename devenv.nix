@@ -1,4 +1,5 @@
 {
+  inputs,
   pkgs,
   lib,
   ...
@@ -93,6 +94,7 @@ in
     pkgs.git
     proto
     openspec
+    inputs.plugin-openspec.packages.${pkgs.stdenv.hostPlatform.system}.check-openspec
     statix
     biome
     actionlint

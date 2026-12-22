@@ -1,8 +1,9 @@
-# The layers, one tag on each check:
-#   check-static  each project's format, lint and typecheck, which every gate
-#                 requires
-#   check-fast    those and each project's tests, by hand
-#   check-live    the checks that read the network, by hand
+# The tags, one or more on each check:
+#   check-static    each project's format, lint and typecheck, which every gate
+#                   requires
+#   check-openspec  the specs and the open changes, which every gate requires
+#   check-fast      check-static's tasks and each project's tests, by hand
+#   check-live      the checks that read the network, by hand
 # A run whose inputs match one that passed replays from .moon/cache/outputs, so
 # a task's inputs name everything it reads.
 $schema: 'https://moonrepo.dev/schemas/workspace.json'
