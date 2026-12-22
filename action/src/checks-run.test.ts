@@ -281,7 +281,8 @@ test("a pool that names devenv and then proto runs its checks in the chain, save
 });
 
 test("a pool that names no setup runs its checks in the job's own environment, with no setup's download", async () => {
-  for (const own of [{}, { PROTO_HOME: "/home/runner/.proto" }]) {
+  const jobs: Record<string, string>[] = [{}, { PROTO_HOME: "/home/runner/.proto" }];
+  for (const own of jobs) {
     const system = runner({ setup: answer(), env: own });
     assert.equal(await checksRun(system), 0);
     assert.ok(system.printed.some((line) => line.startsWith("sluice job setup names no setup, ")));
@@ -291,7 +292,7 @@ test("a pool that names no setup runs its checks in the job's own environment, w
     );
     const env = sluiceRuns(system)[1]?.env ?? {};
     assert.equal(env.PATH, `${run}/bin:/usr/bin:/bin`);
-    assert.equal(env.PROTO_HOME, "PROTO_HOME" in own ? own.PROTO_HOME : undefined);
+    assert.equal(env.PROTO_HOME, own.PROTO_HOME);
     assert.equal(system.text("/r/path"), undefined);
     assert.doesNotMatch(system.text("/r/env") ?? "", /PROTO_HOME/);
     for (const name of ["path", "proto_home", "nix"]) assert.equal(saved(system)[name], undefined);

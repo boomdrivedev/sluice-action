@@ -38,7 +38,7 @@ names the claims that bind what it touches.
 
 ## 6. The list goes
 
-- [ ] 6.1 Remove `action/setups.json`, `action/src/setups.ts`, `action/src/setups.test.ts`, `action/src/setups.test.ts.snapshot` and `action/src/cases/setups/`, and `setups.json` from the inputs and comments of `action/moon.yml`. Check that nothing still imports them: `devenv shell -- moon run action:typecheck`.
+- [x] 6.1 Remove `action/setups.json`, `action/src/setups.ts`, `action/src/setups.test.ts`, `action/src/setups.test.ts.snapshot` and `action/src/cases/setups/`, and `setups.json` from the inputs and comments of `action/moon.yml`. Check that nothing still imports them: `devenv shell -- moon run action:typecheck`.
 
 ## 7. The words
 

@@ -34,10 +34,23 @@ export const nixFolder = "/nix";
 const nixCache = "https://cache.nixos.org";
 const nixCacheKey = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
 
-/** One release to install, with the runner's archive of it. */
+/** A release to install from its archive for the runner. */
+interface FromUrl {
+  readonly release: SetupRelease;
+  readonly archive: UrlArchive;
+}
+
+/** A release to install from its path in the Nix store for the runner. */
+interface FromStore {
+  readonly release: SetupRelease;
+  readonly archive: StoreArchive;
+}
+
+/** One release to install, and the way to install it. */
 type Planned =
-  | { readonly how: "proto" | "nix"; readonly release: SetupRelease; readonly archive: UrlArchive }
-  | { readonly how: "store"; readonly release: SetupRelease; readonly archive: StoreArchive };
+  | ({ readonly how: "proto" } & FromUrl)
+  | ({ readonly how: "nix" } & FromUrl)
+  | ({ readonly how: "store" } & FromStore);
 
 /** A setup of the chain with what it installs: nothing where an earlier setup gives it. */
 interface PlannedSetup {
@@ -86,9 +99,8 @@ export function planSetups(
         }
         installs.push({ how: "store", release, archive });
       } else {
-        const how = name === "nix" ? "nix" : "proto";
-        nix ||= how === "nix";
-        installs.push({ how, release, archive });
+        nix ||= name === "nix";
+        installs.push({ how: name === "nix" ? "nix" : "proto", release, archive });
       }
     }
     plan.push({ name: setup.name, installs });
@@ -145,7 +157,7 @@ function withProto(home: string, setup: SetupEnvironment): SetupEnvironment {
 /** Installs proto: `proto` and `proto-shim` of its archive, in the bin/ of the run's proto home. */
 async function installProto(
   system: System,
-  { release, archive }: { release: SetupRelease; archive: UrlArchive },
+  { release, archive }: FromUrl,
   home: string,
   env: Variables,
   setup: SetupEnvironment,
@@ -197,7 +209,7 @@ function nixHome(folder: RunFolder): string {
  */
 async function installNix(
   system: System,
-  { release, archive }: { release: SetupRelease; archive: UrlArchive },
+  { release, archive }: FromUrl,
   folder: RunFolder,
   env: Variables,
   setup: SetupEnvironment,
@@ -234,7 +246,7 @@ async function installNix(
  */
 async function installStorePath(
   system: System,
-  { release, archive }: { release: SetupRelease; archive: StoreArchive },
+  { release, archive }: FromStore,
   folder: RunFolder,
   env: Variables,
   setup: SetupEnvironment,
