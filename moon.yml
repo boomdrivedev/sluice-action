@@ -1,10 +1,20 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
 tasks:
+  # treefmt --ci writes each file that it would format, so it runs in a copy of
+  # the tracked files, as they are on the disk, and the task writes no file of
+  # the checkout (a-check-leaves-each-tracked-file-as-it-found-it). The diff is
+  # against a second copy, so it holds no uncommitted change of the checkout.
   # moon walks the file system for a root task's globs, so each path that
   # .gitignore names is negated here too.
   format:
-    command: 'treefmt --ci'
+    script: |
+      copy=$(mktemp -d) || exit 1
+      trap 'rm -rf "$copy"' EXIT
+      mkdir "$copy/a" "$copy/b" || exit 1
+      git ls-files -z | tar --null -T - -cf - | tar -xf - -C "$copy/a" || exit 1
+      cp -RP "$copy/a/." "$copy/b" || exit 1
+      (cd "$copy/b" && treefmt --ci) || { cd "$copy" && git --no-pager diff --no-index --no-prefix a b; exit 1; }
     inputs:
       - '/**/*'
       - '!/**/.devenv/**'
