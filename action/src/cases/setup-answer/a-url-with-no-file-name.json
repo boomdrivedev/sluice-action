@@ -1,0 +1,1 @@
+{"code": 0, "stdout": "{\"pool\":\"github\",\"setup\":[{\"name\":\"proto\",\"given_by\":null,\"installs\":[{\"name\":\"proto\",\"version\":\"0.64.2\",\"archives\":[{\"os\":\"linux\",\"arch\":\"x86_64\",\"url\":\"https://example.com/proto/\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}],\"entering\":null}]}\n", "stderr": ""}

@@ -1,1 +1,1 @@
-{"code": 0, "stdout": "{\"pool\":\"github\",\"setup\":[\"proto\",4]}\n", "stderr": ""}
+{"code": 0, "stdout": "{\"pool\":\"github\",\"setup\":[{\"name\":\"proto\",\"given_by\":null,\"installs\":[{\"name\":\"proto\",\"version\":\"0.64.2\",\"archives\":[{\"os\":\"linux\",\"arch\":\"x86_64\",\"url\":\"https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]}],\"entering\":null},4]}\n", "stderr": ""}
