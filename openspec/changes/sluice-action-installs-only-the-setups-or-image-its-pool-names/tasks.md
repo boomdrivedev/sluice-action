@@ -15,7 +15,7 @@ names the claims that bind what it touches.
 
 ## 2. The environment
 
-- [ ] 2.1 In `action/src/variables.ts`, take the setups' folders, in the order of `PATH`, and `PROTO_HOME` in place of proto's home (design.md, decision 5). In `action/src/variables.test.ts`, hold the generated test to the run's `bin`, then the setups' folders in order, then the runner's `PATH`, and to the job's own `PROTO_HOME` where no setup gives one. Check: `devenv shell -- node --test action/src/variables.test.ts`.
+- [x] 2.1 In `action/src/variables.ts`, take the setups' folders, in the order of `PATH`, and `PROTO_HOME` in place of proto's home (design.md, decision 5). In `action/src/variables.test.ts`, hold the generated test to the run's `bin`, then the setups' folders in order, then the runner's `PATH`, and to the job's own `PROTO_HOME` where no setup gives one. Check: `devenv shell -- node --test action/src/variables.test.ts`.
 - [ ] 2.2 In `action/src/folder.ts`, add the run's `nix` folder, and the states `path`, `proto_home` and `nix` in place of `proto`. In `action/src/folder.test.ts`, test that the post step reads back a chain's folders in their order, and that a main step that saved only its folder installed no Nix. Check: `devenv shell -- node --test action/src/folder.test.ts`.
 
 ## 3. The installs

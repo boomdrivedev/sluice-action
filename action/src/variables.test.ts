@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isWithheld, programVariables, withheld } from "./variables.ts";
+import { type Folders, isWithheld, programVariables, withheld } from "./variables.ts";
 
 /** A small generator of the runner's variables, seeded so a failure repeats. */
 function generator(seed: number) {
@@ -27,7 +27,7 @@ function generator(seed: number) {
   return { next, pick, value, name };
 }
 
-test("every program sees the runner's variables less the withheld, with its folders first on PATH", () => {
+test("every program sees the runner's variables less the withheld, with the run's bin, then the setups' folders in order, first on PATH", () => {
   for (let seed = 1; seed <= 500; seed += 1) {
     const random = generator(seed);
     const runner: Record<string, string> = {};
@@ -37,27 +37,31 @@ test("every program sees the runner's variables less the withheld, with its fold
     const folders = random.pick([
       {},
       { bin: "/t/run/bin" },
-      { bin: "/t/run/bin", proto: "/t/run/proto" },
-    ] as const);
+      { bin: "/t/run/bin", path: [] },
+      { bin: "/t/run/bin", path: ["/t/run/nix/bin"] },
+      { path: ["/t/run/proto/shims", "/t/run/proto/bin"], protoHome: "/t/run/proto" },
+      {
+        bin: "/t/run/bin",
+        path: ["/t/run/proto/shims", "/t/run/proto/bin", "/nix/store/d/bin", "/t/run/nix/bin"],
+        protoHome: "/t/run/proto",
+      },
+    ] as Folders[]);
     const env = programVariables(runner, folders);
 
     for (const name of Object.keys(env)) {
       assert.ok(!isWithheld(name), `seed ${seed}: ${name} reached a program`);
     }
     for (const [name, value] of Object.entries(runner)) {
-      if (isWithheld(name) || name === "PATH" || (name === "PROTO_HOME" && "proto" in folders)) {
-        continue;
-      }
+      if (isWithheld(name) || name === "PATH") continue;
+      if (name === "PROTO_HOME" && folders.protoHome !== undefined) continue;
       assert.equal(env[name], value, `seed ${seed}: ${name}`);
     }
-    const first = [
-      ...("bin" in folders ? [folders.bin] : []),
-      ...("proto" in folders ? [`${folders.proto}/shims`, `${folders.proto}/bin`] : []),
-    ];
+    const first = [...(folders.bin === undefined ? [] : [folders.bin]), ...(folders.path ?? [])];
     const path = runner.PATH ?? "";
     const expected = [...first, ...(path === "" ? [] : [path])].join(":");
     assert.equal(env.PATH ?? "", expected, `seed ${seed}: PATH`);
-    if ("proto" in folders) assert.equal(env.PROTO_HOME, folders.proto, `seed ${seed}`);
+    // Where no setup gives a PROTO_HOME, the job's own stands, or none.
+    assert.equal(env.PROTO_HOME, folders.protoHome ?? runner.PROTO_HOME, `seed ${seed}`);
   }
 });
 
