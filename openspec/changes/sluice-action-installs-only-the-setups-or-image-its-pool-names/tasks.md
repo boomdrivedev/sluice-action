@@ -29,7 +29,7 @@ names the claims that bind what it touches.
 ## 4. The steps
 
 - [x] 4.1 In `action/src/checks-run.ts`, install the answer's setups, run `sluice job run` with their environment and save it for the post step. Read no setups' pins. In `action/src/checks-run.test.ts`, test a pool that names proto, a pool that names `["devenv", "proto"]`, a pool that names none (the job's own `PATH` and `PROTO_HOME`), a setup's digest that differs with no `sluice job run`, a version that sluice does not hold, and a pull request with no `system` beside a malformed `action/release.json`. Check: `devenv shell -- node --test action/src/checks-run.test.ts`.
-- [ ] 4.2 In `action/src/checks-post.ts`, release with the environment that the run had, then remove the run's folder, and then `/nix` where the state `nix` is saved (design.md, decision 6). In `action/src/checks-post.test.ts`, test the release after a chain, `/nix` removed after the release and after a main step that failed in Nix's install, `/nix` left alone where the state is not saved, and a removal that fails failing the step and naming `/nix`. Check: `devenv shell -- node --test action/src/checks-post.test.ts`.
+- [x] 4.2 In `action/src/checks-post.ts`, release with the environment that the run had, then remove the run's folder, and then `/nix` where the state `nix` is saved (design.md, decision 6). In `action/src/checks-post.test.ts`, test the release after a chain, `/nix` removed after the release and after a main step that failed in Nix's install, `/nix` left alone where the state is not saved, and a removal that fails failing the step and naming `/nix`. Check: `devenv shell -- node --test action/src/checks-post.test.ts`.
 
 ## 5. The live checks
 
