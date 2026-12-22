@@ -3,21 +3,26 @@ import { test } from "node:test";
 import { checksRun, lastWords } from "./checks-run.ts";
 import { sha256 } from "./install.ts";
 import { releaseFile } from "./release.ts";
-import { setupsFile } from "./setups.ts";
+import {
+  answer,
+  nixUrl,
+  protoArchive,
+  protoUrl,
+  runners,
+  serveSetups,
+  setups,
+} from "./setup.fake.ts";
 import type { Ran, RunOptions } from "./system.ts";
 import { FakeSystem, type Program } from "./system.fake.ts";
 
 const sha = "9a1c0de".padEnd(40, "0");
 const head = "4f2c9e1".padEnd(40, "0");
 const sluiceArchive = new TextEncoder().encode("sluice's archive");
-const protoArchive = new TextEncoder().encode("proto's archive");
 const run = "/t/sluice-action-1";
 const sluice = `${run}/bin/sluice`;
 const checkoutPath = "/home/runner/work/_temp/sluice/places/main-4";
 const sluiceUrl =
   "https://github.com/boomdrivedev/sluice/releases/download/v0.135.0/sluice-x86_64-linux.tar.gz";
-const protoUrl =
-  "https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz";
 
 const dispatchEvent = { inputs: { claim: "pool/github/4", branch: "main", system: "linux-x64" } };
 const pullRequestEvent = {
@@ -32,7 +37,8 @@ interface Runner {
   readonly setup?: Ran;
   /** What `sluice job run` does. */
   readonly run?: Program;
-  readonly setups?: string;
+  /** action/release.json, where it is not the pin of the archive the runner serves. */
+  readonly release?: string;
 }
 
 const passed: Program = async (args, _options, fake) => {
@@ -44,7 +50,7 @@ const passed: Program = async (args, _options, fake) => {
   return { code: 0, stdout: "ran cli:build\n", stderr: "" };
 };
 
-/** A runner GitHub hosts on Linux X64, with the pins, the archives, git, tar and sluice. */
+/** A runner GitHub hosts on Linux X64, with the pin, the archives, git, sluice and the programs that install a setup. */
 function runner(given: Runner = {}): FakeSystem {
   const eventName = given.eventName ?? "workflow_dispatch";
   const system = new FakeSystem({
@@ -79,41 +85,18 @@ function runner(given: Runner = {}): FakeSystem {
   const digest = sha256(sluiceArchive);
   system.place(
     releaseFile,
-    JSON.stringify({
-      sluice: "0.135.0",
-      assets: {
-        "sluice-x86_64-linux.tar.gz": digest,
-        "sluice-aarch64-linux.tar.gz": digest,
-        "sluice-aarch64-darwin.tar.gz": digest,
-      },
-    }),
-  );
-  const proto = sha256(protoArchive);
-  system.place(
-    setupsFile,
-    given.setups ??
+    given.release ??
       JSON.stringify({
-        proto: {
-          version: "0.64.2",
-          assets: {
-            "proto_cli-x86_64-unknown-linux-gnu.tar.xz": proto,
-            "proto_cli-aarch64-unknown-linux-gnu.tar.xz": proto,
-            "proto_cli-aarch64-apple-darwin.tar.xz": proto,
-          },
+        sluice: "0.135.0",
+        assets: {
+          "sluice-x86_64-linux.tar.gz": digest,
+          "sluice-aarch64-linux.tar.gz": digest,
+          "sluice-aarch64-darwin.tar.gz": digest,
         },
       }),
   );
-  system.serve(
-    "GET",
-    "https://github.com/boomdrivedev/sluice/releases/download/v0.135.0/sluice-x86_64-linux.tar.gz",
-    { status: 200, bytes: sluiceArchive },
-  );
-  system.serve(
-    "GET",
-    "https://github.com/moonrepo/proto/releases/download/v0.64.2/proto_cli-x86_64-unknown-linux-gnu.tar.xz",
-    { status: 200, bytes: protoArchive },
-  );
-  system.programs.set("tar", () => ({ code: 0, stdout: "", stderr: "" }));
+  system.serve("GET", sluiceUrl, { status: 200, bytes: sluiceArchive });
+  serveSetups(system, run);
   system.programs.set("git", async (args, _options, fake) => {
     if (args[0] === "init") {
       await fake.makeFolder(`${args.at(-1)}/.git`, 0o755);
@@ -122,11 +105,7 @@ function runner(given: Runner = {}): FakeSystem {
     return { code: 0, stdout: "", stderr: "" };
   });
   system.programs.set(sluice, (args, options: RunOptions, fake) => {
-    if (args[1] === "setup") {
-      return (
-        given.setup ?? { code: 0, stdout: '{"pool":"github","setup":["proto"]}\n', stderr: "" }
-      );
-    }
+    if (args[1] === "setup") return given.setup ?? answer(setups.proto);
     return (given.run ?? passed)(args, options, fake);
   });
   return system;
@@ -161,8 +140,8 @@ test("a dispatch with no claim is refused naming the input claim, before any act
   assert.match(system.printed[0] ?? "", /input claim/);
 });
 
-test("a pull request with no system and a malformed setups' pin fails on the input, before any act", async () => {
-  const system = runner({ eventName: "pull_request", setups: '{"proto": ' });
+test("a pull request with no system and a malformed action/release.json fails on the input, before any act", async () => {
+  const system = runner({ eventName: "pull_request", release: '{"sluice": ' });
   assert.equal(await checksRun(system), 1);
   assert.deepEqual(system.acts, []);
   assert.match(system.printed[0] ?? "", /input system is empty/);
@@ -174,7 +153,7 @@ test("a Windows runner is refused before any act", async () => {
   assert.deepEqual(system.acts, []);
 });
 
-test("a dispatch's run on a runner GitHub hosts keeps its report and names its checkout", async () => {
+test("a dispatch's run whose pool names proto, on a runner GitHub hosts, keeps its report and names its checkout", async () => {
   const system = runner();
   assert.equal(await checksRun(system), 0);
   const runs = sluiceRuns(system);
@@ -201,6 +180,10 @@ test("a dispatch's run on a runner GitHub hosts keeps its report and names its c
   const env = runs[1]?.env ?? {};
   assert.equal(env.PATH, `${run}/bin:${run}/proto/shims:${run}/proto/bin:/usr/bin:/bin`);
   assert.equal(env.PROTO_HOME, `${run}/proto`);
+  assert.deepEqual(
+    system.actsOf("request").map((each) => each.url),
+    [sluiceUrl, protoUrl(runners[0].proto)],
+  );
   for (const act of system.actsOf("run")) {
     for (const name of ["INPUT_TOKEN", "ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL"]) {
       assert.equal(act.env[name], undefined, `${act.program}: ${name}`);
@@ -221,7 +204,8 @@ test("a dispatch's run on a runner GitHub hosts keeps its report and names its c
     artifact: "sluice-run",
     own_machine: "true",
     sluice,
-    proto: "true",
+    path: `${run}/proto/shims\n${run}/proto/bin`,
+    proto_home: `${run}/proto`,
   });
   assert.equal(system.printed[0], "::add-mask::ghs_ab");
   assert.ok(system.printed.includes("ran cli:build"));
@@ -270,74 +254,85 @@ test("a pull request's head runs on its system, on a self-hosted runner with no 
   assert.equal(sluiceRuns(system)[1]?.env.PROTO_HOME, `${run}/proto`);
   assert.equal(saved(system).artifact, "sluice-run-linux-x64");
   assert.equal(saved(system).own_machine, "false");
-  assert.equal(saved(system).proto, "true");
+  assert.equal(saved(system).proto_home, `${run}/proto`);
   const git = system.actsOf("run").filter((each) => each.program === "git");
   assert.deepEqual(git.at(-1)?.args.at(-1), head);
 });
 
-test("a pool that names no setup runs under proto, from its pinned digest, for the run and its release", async () => {
-  const system = runner({
-    setup: { code: 0, stdout: '{"pool":"github","setup":[]}\n', stderr: "" },
-  });
+test("a pool that names devenv and then proto runs its checks in the chain, saved for the post step", async () => {
+  const system = runner({ setup: answer(setups.devenv, setups.protoOfDevenv) });
   assert.equal(await checksRun(system), 0);
-  assert.ok(
-    system.printed.includes("sluice job setup names no setup, so sluice-action installs proto"),
-  );
+  const path = [
+    `${run}/proto/shims`,
+    `${run}/proto/bin`,
+    `${runners[0].devenv}/bin`,
+    `${run}/nix/home/.nix-profile/bin`,
+  ];
+  const env = sluiceRuns(system)[1]?.env ?? {};
+  assert.equal(env.PATH, [`${run}/bin`, ...path, "/usr/bin:/bin"].join(":"));
+  assert.equal(env.PROTO_HOME, `${run}/proto`);
   assert.deepEqual(
     system.actsOf("request").map((each) => each.url),
-    [sluiceUrl, protoUrl],
+    [sluiceUrl, nixUrl(runners[0].nix)],
   );
-  const tar = system.actsOf("run").filter((each) => each.program === "tar");
-  assert.equal(tar.at(-1)?.args[1], `${run}/proto/proto_cli-x86_64-unknown-linux-gnu.tar.xz`);
-  const runs = sluiceRuns(system);
-  assert.deepEqual(
-    runs.map((each) => each.args[1]),
-    ["setup", "run"],
-  );
-  const env = runs[1]?.env ?? {};
-  assert.equal(env.PATH, `${run}/bin:${run}/proto/shims:${run}/proto/bin:/usr/bin:/bin`);
-  assert.equal(env.PROTO_HOME, `${run}/proto`);
-  assert.match(system.text("/r/env") ?? "", new RegExp(`PROTO_HOME<<(.+)\\n${run}/proto\\n\\1\\n`));
-  assert.equal(saved(system).proto, "true");
+  assert.equal(saved(system).path, path.join("\n"));
+  assert.equal(saved(system).proto_home, `${run}/proto`);
+  assert.equal(saved(system).nix, "true");
 });
 
-test("a pool that names no setup, whose proto archive is not the pin's, fails naming both digests, and no checks run", async () => {
-  const system = runner({
-    setup: { code: 0, stdout: '{"pool":"github","setup":[]}\n', stderr: "" },
-    setups: JSON.stringify({
-      proto: {
-        version: "0.64.2",
-        assets: {
-          "proto_cli-x86_64-unknown-linux-gnu.tar.xz": "0".repeat(64),
-          "proto_cli-aarch64-unknown-linux-gnu.tar.xz": "0".repeat(64),
-          "proto_cli-aarch64-apple-darwin.tar.xz": "0".repeat(64),
-        },
-      },
-    }),
-  });
+test("a pool that names no setup runs its checks in the job's own environment, with no setup's download", async () => {
+  for (const own of [{}, { PROTO_HOME: "/home/runner/.proto" }]) {
+    const system = runner({ setup: answer(), env: own });
+    assert.equal(await checksRun(system), 0);
+    assert.ok(system.printed.some((line) => line.startsWith("sluice job setup names no setup, ")));
+    assert.deepEqual(
+      system.actsOf("request").map((each) => each.url),
+      [sluiceUrl],
+    );
+    const env = sluiceRuns(system)[1]?.env ?? {};
+    assert.equal(env.PATH, `${run}/bin:/usr/bin:/bin`);
+    assert.equal(env.PROTO_HOME, "PROTO_HOME" in own ? own.PROTO_HOME : undefined);
+    assert.equal(system.text("/r/path"), undefined);
+    assert.doesNotMatch(system.text("/r/env") ?? "", /PROTO_HOME/);
+    for (const name of ["path", "proto_home", "nix"]) assert.equal(saved(system)[name], undefined);
+  }
+});
+
+test("a setup whose archive is not the answer's fails naming both digests, and no checks run", async () => {
+  const system = runner({ setup: answer(setups.protoOf("0".repeat(64))) });
   assert.equal(await checksRun(system), 1);
   assert.equal(
     system.printed.at(-1),
-    `::error::proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.64.2 has the SHA-256 ${sha256(protoArchive)} as downloaded, and action/setups.json names ${"0".repeat(64)}, so no proto is extracted`,
+    `::error::proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.64.2, as downloaded, has the SHA-256 ${sha256(protoArchive)}, and sluice job setup names ${"0".repeat(64)}, so nothing of it is extracted`,
   );
   assert.deepEqual(
     sluiceRuns(system).map((each) => each.args[1]),
     ["setup"],
   );
-  assert.equal(saved(system).proto, undefined);
+  assert.equal(saved(system).path, undefined);
 });
 
-for (const [why, answer] of [
+for (const [why, setup] of [
   [
     "an exit of 1",
     { code: 1, stdout: "", stderr: "main's policy names no pool other on GitHub\n" },
   ],
+  [
+    "a version that sluice does not hold",
+    {
+      code: 1,
+      stdout: "",
+      stderr: ".prototools names proto 0.63.1, and sluice holds proto 0.64.2\n",
+    },
+  ],
+  ["an archive with no digest", answer(setups.protoOf(""))],
   ["an answer with no setup", { code: 0, stdout: '{"pool":"github"}\n', stderr: "" }],
 ] as const) {
   test(`an answer sluice refuses, ${why}, still fails before any setup's download`, async () => {
-    const system = runner({ setup: answer });
+    const system = runner({ setup });
     assert.equal(await checksRun(system), 1);
     assert.match(system.printed.at(-1) ?? "", /^::error::sluice job setup exited /);
+    if (setup.stderr !== "") assert.ok(system.printed.at(-1)?.endsWith(setup.stderr.trim()));
     assert.deepEqual(
       system.actsOf("request").map((each) => each.url),
       [sluiceUrl],
@@ -346,21 +341,19 @@ for (const [why, answer] of [
       sluiceRuns(system).map((each) => each.args[1]),
       ["setup"],
     );
-    assert.equal(saved(system).proto, undefined);
+    assert.equal(saved(system).path, undefined);
   });
 }
 
-test("a setup the action does not know fails the step, and no checks run", async () => {
-  const system = runner({
-    setup: { code: 0, stdout: '{"pool":"github","setup":["proto","devenv"]}\n', stderr: "" },
-  });
+test("a setup the action cannot install fails the step, and no checks run", async () => {
+  const system = runner({ setup: answer(setups.proto, setups.mise) });
   assert.equal(await checksRun(system), 1);
   assert.deepEqual(
     sluiceRuns(system).map((each) => each.args[1]),
     ["setup"],
   );
   assert.equal(system.actsOf("request").length, 1);
-  assert.match(system.printed.at(-1) ?? "", /"devenv".*it knows proto/);
+  assert.match(system.printed.at(-1) ?? "", /::error::the setup mise installs mise/);
 });
 
 test("a claim of a pool the policy does not name fails naming sluice job setup, 1 and its words", async () => {
