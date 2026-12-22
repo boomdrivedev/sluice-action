@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 15,
+  "branch": "bolt/sluice-action-installs-the-setups-its-pool-names",
+  "head": "51fe71c55d3f519a012d76e982914349cfddb3be",
+  "from": {
+    "agent": "change/sluice-action-installs-only-the-setups-or-image-its-pool-names",
+    "worktree": "change/sluice-action-installs-only-the-setups-or-image-its-pool-names",
+    "path": "/Users/chuck/.local/share/flume/places/4209b4dbe91c/change--sluice-action-installs-only-the-setups-or-image-its-pool-names",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-22T05:06:45Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "7dc9dee0ab9e85f3c24babf8d5d64bc40defdf61",
+    "on": "fa497be8312258ccab596b14cdbd8350fd3d7836",
+    "submissions": [
+      15
+    ]
+  },
+  "result": "passed",
+  "landed_as": "935b9abcf5d734174f387141e18a7d87040677f2",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 254000,
+  "span": "00-6e25c58a598c6db4ffcf212817fdad24-5c7ebab113f14d89-01"
+}
