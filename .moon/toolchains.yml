@@ -1,19 +1,12 @@
 $schema: 'https://moonrepo.dev/schemas/toolchains.json'
 
-# The proto that installs and runs the toolchains: devenv's, so a shell and
-# moon agree on it.
+# The proto that devenv.nix builds.
 proto:
   version: '0.63.1'
 
-# Node at the version .prototools pins. Its version is part of every node
-# task's hash, so a toolchain change never replays an older result.
+# The version is in each node task's hash, so a new Node replays no old result.
 node:
   versionFromPrototools: true
 
-# No JavaScript toolchain, as boomdrive-cloud, weir and timber-action take
-# none: the action's tasks run the Node and npm .prototools pins, which the
-# devenv shell activates, and install its packages through action:install
-# rather than through moon. moon runs its own install with the user's
-# $SHELL, whose startup files can set a PATH without that Node, and skips
-# it in a run given --force; a task runs with bash, in the shell's
-# environment.
+# No JavaScript toolchain: moon would run its own install with the user's $SHELL,
+# whose startup files can set a PATH without the pinned Node.
