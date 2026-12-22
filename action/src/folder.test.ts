@@ -8,6 +8,7 @@ import {
   makeRunFolder,
   readRunState,
   removeRunFolder,
+  saveSetup,
   saveState,
   stateNames,
 } from "./folder.ts";
@@ -59,7 +60,7 @@ test("the run's folder is the action's own under RUNNER_TEMP, with mode 0700, sa
   });
 });
 
-test("the post step reads back the folder and each fact the main step saved", async () => {
+test("the post step reads back the folder, each fact and a chain's folders in their order", async () => {
   const state = join(scratch, "state-2");
   const system = new ScratchSystem({ RUNNER_TEMP: scratch, GITHUB_STATE: state });
   const made = await makeRunFolder(system);
@@ -67,7 +68,18 @@ test("the post step reads back the folder and each fact the main step saved", as
   await saveState(system, stateNames.sluice, join(made.value.bin, "sluice"));
   await saveState(system, stateNames.artifact, "sluice-run-linux-x64");
   await saveState(system, stateNames.ownMachine, "true");
-  await saveState(system, stateNames.proto, "true");
+  // proto's folders, then devenv's, then Nix's: the latest setup's first.
+  const setup = {
+    path: [
+      join(made.value.proto, "shims"),
+      join(made.value.proto, "bin"),
+      "/nix/store/ipsch3mipk0f177354gsnw59lrn40fhp-devenv-2.4.0/bin",
+      join(made.value.nix, "home", ".nix-profile", "bin"),
+    ],
+    protoHome: made.value.proto,
+  };
+  await saveSetup(system, setup);
+  await saveState(system, stateNames.nix, "true");
   const read = readRunState({ RUNNER_TEMP: scratch, ...stateOf(await readFile(state, "utf8")) });
   assert.deepEqual(read, {
     ok: true,
@@ -76,12 +88,13 @@ test("the post step reads back the folder and each fact the main step saved", as
       sluice: join(made.value.bin, "sluice"),
       artifact: "sluice-run-linux-x64",
       ownMachine: true,
-      proto: true,
+      setup,
+      nix: true,
     },
   });
 });
 
-test("a main step that saved only its folder installed no sluice and no proto, and passed no --own-machine", () => {
+test("a main step that saved only its folder installed no sluice, no setup and no Nix, and passed no --own-machine", () => {
   const root = join(scratch, "sluice-action-x");
   assert.deepEqual(readRunState({ RUNNER_TEMP: scratch, STATE_folder: root }), {
     ok: true,
@@ -90,7 +103,8 @@ test("a main step that saved only its folder installed no sluice and no proto, a
       sluice: undefined,
       artifact: undefined,
       ownMachine: false,
-      proto: false,
+      setup: { path: [], protoHome: undefined },
+      nix: false,
     },
   });
 });
