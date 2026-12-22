@@ -1,0 +1,21 @@
+{"schema":"sluice/log@1","at":"2026-12-22T08:39:39Z","event":"submitted","id":17,"head":"47c1bf72797fe2130cc5e75df3ff64dac6a6b410"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:39:40Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:39:44Z","event":"opened","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T08:39:44Z","event":"testing","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","submissions":[17],"place":""}
+{"schema":"sluice/log@1","at":"2026-12-22T08:45:57Z","event":"claimed","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:45:57Z","event":"testing","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","submissions":[17],"place":"sluice/try/bolt/sluice-actions-tree-holds-no-dead-tooling/1"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:10Z","event":"running","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"replayed","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","task":"action:lint","hash":"8d63d1000499345015b5b03268cde0e5b5e11d15ea64ec19d174f3988a2e2e36","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"replayed","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","task":"action:release","hash":"464cc52bdb1210c051f77d9a097f9abd2fba5e257f0e7e48e7b333e619089d90","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"replayed","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","task":"action:typecheck","hash":"03a3c7832bc8e00ae49dc42457d161b7632b904a4a121dc2edd09b2795ef65f7","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"replayed","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","task":"root:format","hash":"71e0e2e77a774625fd6650a8f1cdbb2f7a9971ab1029a563bddbf66d662346c2","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"replayed","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","task":"root:lint","hash":"20b09e1ff7b80306fe6bc1265370c8c4390a2dd8fa88ca9e9690a0d7eaeddeee","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"replayed","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","task":"root:lint-actions","hash":"419a1fafb8891932472eaabbcf5783343e7ceb62b64f3939865a9510c2a7cdb2","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"detail","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","detail":{"took_ms":752,"estimate_ms":1551,"changed":["action/moon.yml","devenv.nix",".moon/workspace.yml","moon.yml",".github/workflows/timber.yml",".config/sluice.toml",".config/flume.toml",".moon/toolchains.yml",".config/timber.toml"]}}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"ended","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"result","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:14Z","event":"landing","ids":[17],"from":"75d2ebbfb17e05ddce3367d74c13dc93c9114bbe","to":"4d38498889109f27c6e02db67509aaf1ee33656a"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:18Z","event":"released","place":"sluice/try/bolt/sluice-actions-tree-holds-no-dead-tooling/1"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:18Z","event":"closed","combination":"e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:22Z","event":"landed","ids":[17],"to":"4d38498889109f27c6e02db67509aaf1ee33656a"}
+{"schema":"sluice/log@1","at":"2026-12-22T08:46:24Z","event":"pending","id":17,"notification":"17:landed","why":"no session recorded"}

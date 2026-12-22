@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 17,
+  "branch": "bolt/sluice-actions-tree-holds-no-dead-tooling",
+  "head": "47c1bf72797fe2130cc5e75df3ff64dac6a6b410",
+  "from": {
+    "agent": "chore/sluice-action-drops-copied-skills-and-dead-tooling",
+    "worktree": "chore/sluice-action-drops-copied-skills-and-dead-tooling",
+    "path": "/Users/chuck/.local/share/flume/places/4209b4dbe91c/chore--sluice-action-drops-copied-skills-and-dead-tooling",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-22T08:39:39Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "e2b8c1a0676e2221dfe11a354cc1c36bc6bbd7ec",
+    "on": "75d2ebbfb17e05ddce3367d74c13dc93c9114bbe",
+    "submissions": [
+      17
+    ]
+  },
+  "result": "passed",
+  "landed_as": "4d38498889109f27c6e02db67509aaf1ee33656a",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 391000,
+  "span": "00-6712058b15db1f7f37aedb0ef4b1292a-1fc087d3197bcaea-01"
+}
