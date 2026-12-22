@@ -10,9 +10,10 @@ ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxT
 [place]
 "#check-static" = ["hosts"]
 "#check-fast" = ["hosts"]
+"#check-openspec" = ["hosts"]
 
 [branches."bolt/*"]
-require = ["#check-static"]
+require = ["#check-static", "#check-openspec"]
 parallel = 2
 batch = false
 flaky = "fail"
@@ -21,7 +22,7 @@ remote = "origin"
 trust = ["sessions"]
 
 [branches.main]
-require = ["#check-static"]
+require = ["#check-static", "#check-openspec"]
 parallel = 2
 batch = true
 flaky = "fail"

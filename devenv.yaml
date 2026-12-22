@@ -1,6 +1,12 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
+  # Gives check-openspec, which root:openspec runs.
+  plugin-openspec:
+    url: github:boomdrivedev/plugin-openspec/v0.1.0
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
   treefmt-nix:
     url: github:numtide/treefmt-nix
     inputs:

@@ -30,7 +30,8 @@ rules:
   proposal:
     - State what is out of scope and which later change it waits on
   specs:
-    - Before you commit a change's specs, run `openspec validate --all --strict` in the shell and fix each requirement it refuses.
+    - Before you commit a change's specs, run `sluice exec main -- check-openspec` and fix each requirement that it refuses. A requirement, as the archive writes it, holds 500 characters or less.
   tasks:
-    - Every task names its verification, a moon task of a layer, which agents and people run by hand since the gate runs check-static alone, or the task says why no moon task can run it; a rule or decision the change makes that guides other work in its scope (the whole system, a context or this repository) is proposed to Boom as a claim, and what the change builds stays in its OpenSpec change, as `boom-holds-an-invariant-or-a-decision-only-where-it-guides-other-work` decides
+    - Every task names its verification, a moon task of a layer, which agents and people run by hand since the gate runs check-static and check-openspec alone, or the task says why no moon task can run it; a rule or decision the change makes that guides other work in its scope (the whole system, a context or this repository) is proposed to Boom as a claim, and what the change builds stays in its OpenSpec change, as `boom-holds-an-invariant-or-a-decision-only-where-it-guides-other-work` decides
+    - A task that edits a spec names `check-openspec`, run through sluice (`sluice exec main -- check-openspec`), as its check.
     - A change that adds a language, a file type or a part with its own tooling has a task that puts it under treefmt, its linter and a check-static moon task, and makes the part a moon project of its own in .moon/workspace.yml, with its language declared and a task per check
