@@ -29,6 +29,12 @@
       # handed it, wrong layout among it
       # (wrong-input-is-one-table-of-cases-for-each-input).
       "action/src/cases/**"
+      # The pool's two workflows, kept as `sluice init actions` writes them:
+      # yamlfmt moves the comments that open and close the room for the
+      # repository's own steps, and sluice then reads the workflow as one it
+      # does not write.
+      ".github/workflows/sluice.yml"
+      ".github/workflows/sluice-pr.yml"
     ];
 
     formatter = {

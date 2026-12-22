@@ -1,0 +1,27 @@
+# Written by `sluice init actions`: a pull request's head run on each
+# system the pool's runners name, its one step sluice's own action, with
+# no secret and no identity token of sluice's. After the checks the job
+# leaves room, between its two `# sluice:` lines, for your own steps,
+# which run in the checkout the checks ran in, $SLUICE_CHECKOUT, before
+# the action's post step releases it. `sluice`'s sign job signs the keys
+# the head's tree bears out on each system, as on the signer's branch.
+# `sluice init actions --force` writes it again, keeping your own steps.
+name: sluice-pr
+on: pull_request
+permissions: {}
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{system: linux-x64, runner: ubuntu-24.04}] # the pool's runners
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    steps:
+      - uses: boomdrivedev/sluice-action@75d2ebbfb17e05ddce3367d74c13dc93c9114bbe
+        id: sluice
+        with:
+          system: ${{ matrix.system }}
+      # sluice: your own steps, after the checks, in $SLUICE_CHECKOUT
+      # sluice: end of your own steps
