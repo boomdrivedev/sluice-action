@@ -2,25 +2,25 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { machineFor } from "./machine.ts";
 
-test("Linux on X64 takes sluice's and proto's x86_64 Linux archives", () => {
+test("Linux on X64 takes sluice's x86_64 Linux archive, and is linux on x86_64 in its answer", () => {
   const machine = machineFor("Linux", "X64");
   assert.ok(machine.ok);
   assert.equal(machine.value.sluice, "sluice-x86_64-linux.tar.gz");
-  assert.equal(machine.value.proto, "proto_cli-x86_64-unknown-linux-gnu.tar.xz");
+  assert.deepEqual(machine.value.answer, { os: "linux", arch: "x86_64" });
 });
 
-test("Linux on ARM64 takes sluice's and proto's aarch64 Linux archives", () => {
+test("Linux on ARM64 takes sluice's aarch64 Linux archive, and is linux on aarch64 in its answer", () => {
   const machine = machineFor("Linux", "ARM64");
   assert.ok(machine.ok);
   assert.equal(machine.value.sluice, "sluice-aarch64-linux.tar.gz");
-  assert.equal(machine.value.proto, "proto_cli-aarch64-unknown-linux-gnu.tar.xz");
+  assert.deepEqual(machine.value.answer, { os: "linux", arch: "aarch64" });
 });
 
-test("macOS on ARM64 takes sluice's and proto's aarch64 macOS archives", () => {
+test("macOS on ARM64 takes sluice's aarch64 macOS archive, and is macos on aarch64 in its answer", () => {
   const machine = machineFor("macOS", "ARM64");
   assert.ok(machine.ok);
   assert.equal(machine.value.sluice, "sluice-aarch64-darwin.tar.gz");
-  assert.equal(machine.value.proto, "proto_cli-aarch64-apple-darwin.tar.xz");
+  assert.deepEqual(machine.value.answer, { os: "macos", arch: "aarch64" });
 });
 
 test("a Windows runner is refused, naming Windows and X64", () => {

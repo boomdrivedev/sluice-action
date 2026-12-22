@@ -11,7 +11,7 @@ names the claims that bind what it touches.
 ## 1. The answer
 
 - [x] 1.1 In `action/src/sluice.ts`, read each setup of `sluice job setup --json` with its `name`, `given_by` and `installs`, as design.md, decision 1, gives them. In `action/src/sluice.test.ts`, test that the answer for `["devenv", "proto"]` and the answer with no setup are read, each as the pinned sluice prints it, and that a key the action does not know is ignored. Move the cases of `action/src/cases/setup-answer/` to the new form, and add one each for a setup that is a name alone, a digest that is no SHA-256, a digest that is missing, a `url` that is `http:`, a `url` with no file name, a `store_path` outside `/nix/store`, and an archive with both a `url` and a `store_path`. Check: `devenv shell -- node --test action/src/sluice.test.ts`.
-- [ ] 1.2 In `action/src/machine.ts`, give each runner sluice's `os` and `arch` in place of proto's archive. In `action/src/machine.test.ts`, test each of the three. Check: `devenv shell -- node --test action/src/machine.test.ts`.
+- [x] 1.2 In `action/src/machine.ts`, give each runner sluice's `os` and `arch` in place of proto's archive. In `action/src/machine.test.ts`, test each of the three. Check: `devenv shell -- node --test action/src/machine.test.ts`.
 
 ## 2. The environment
 
