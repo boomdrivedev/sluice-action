@@ -22,8 +22,8 @@ edits that spec's text in the same commit as the fix. It writes no
 OpenSpec change: no proposal, no design, no tasks and no archive. An
 OpenSpec change stays the way a change, new behavior designed as one,
 alters the specs: a proposal, a delta spec and tasks, validated with
-`openspec validate --strict` and archived with `openspec archive`. The
-person decided this on 2026-12-18, after a timber fix wrote a whole
+`sluice exec main -- check-openspec` and archived with `openspec
+archive`. The person decided this on 2026-12-18, after a timber fix wrote a whole
 OpenSpec change for a version-rule fix: "It just seems ridiculous to
 write an OpenSpec change for what amounts to one tiny config version
 fix". OpenSpec's skills and commands under `.claude/` are tracked as the
@@ -34,9 +34,10 @@ moves.
 
 Work lands on main only through sluice: work on a worktree branch and
 `sluice submit main`. Never push to main. sluice's gate on every branch
-requires `check-static` alone, each project's format, lint and typecheck:
-`devenv shell -- moon run ':#check-static'`. A check that reads the
-network is in the live tier, tagged `check-live`, which you run by hand
+requires `check-static`, each project's format, lint and typecheck, and
+`check-openspec`, the specs and the open changes:
+`devenv shell -- moon run ':#check-static' ':#check-openspec'`. A check
+that reads the network is in the live tier, tagged `check-live`, which you run by hand
 and no gate requires: `devenv shell -- moon run ':#check-live'`. Run every
 repository tool through the shell, `devenv shell -- <command>`.
 
