@@ -36,7 +36,14 @@ Work lands on main only through sluice: work on a worktree branch and
 `sluice submit main`. Never push to main. sluice's gate on every branch
 requires `check-static`, each project's format, lint and typecheck, and
 `check-openspec`, the specs and the open changes:
-`devenv shell -- moon run ':#check-static' ':#check-openspec'`. A check
+`devenv shell -- moon run ':#check-static' ':#check-openspec'`. Both run
+only in the pool `forge`, on GitHub's runner through this action's own
+release, so each merge proves the action, and `sluice exec main` leaves
+them out: run them by the command above. `sluice.yml` and `sluice-pr.yml`
+are what `sluice init actions --force` writes from `.config/sluice.toml`,
+whose `[pools.forge]` names the release in `action`. A broken release
+named there stops this repository's own merges, so it takes a new one
+only after another repository has had a signed run with it. A check
 that reads the network is in the live tier, tagged `check-live`, which you run by hand
 and no gate requires: `devenv shell -- moon run ':#check-live'`. Run every
 repository tool through the shell, `devenv shell -- <command>`.

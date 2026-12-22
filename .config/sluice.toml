@@ -2,33 +2,56 @@
 runner = "moon"
 toolchain = ["devenv", "print-dev-env"]
 
+[systems]
+macos-arm64 = { os = "macos", arch = "aarch64" }
+linux-x64 = { os = "linux", arch = "x86_64" }
+
 # deneb, where the sessions run and submit.
 [signers.sessions]
 ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
+systems = ["macos-arm64"]
 
-# A key names a check as a branch requires it, a tag or a task.
+[signers.forge]
+github = { workflow = ".github/workflows/sluice.yml", ref = "refs/heads/main" }
+
+# `action` is the commit that each step of sluice's action names in both
+# workflows, which `sluice init actions --force` writes from it. sluice
+# refuses a comment there that it did not write, so the version stands here.
+# A broken version named here would stop this repository's own merges, so the
+# key takes a new version only after another repository has had a signed run
+# with it. The setup is devenv for the tools of devenv.nix, and proto for
+# .prototools' pins.
+[pools.forge]
+github = { workflow = ".github/workflows/sluice.yml", action = "75d2ebbfb17e05ddce3367d74c13dc93c9114bbe" } # v2.0.0
+signer = "forge"
+runners = { linux-x64 = "ubuntu-24.04" }
+setup = ["devenv", "proto"]
+
+# A key names a check as a branch requires it, a tag or a task. Every check of
+# a merge runs in the pool alone, so each merge proves the action.
 [place]
-"#check-static" = ["hosts"]
-"#check-fast" = ["hosts"]
-"#check-openspec" = ["hosts"]
+"#check-static" = ["forge"]
+"#check-openspec" = ["forge"]
 
 [branches."bolt/*"]
 require = ["#check-static", "#check-openspec"]
+systems = ["linux-x64"]
 parallel = 2
 batch = false
 flaky = "fail"
 timeout = "20m"
 remote = "origin"
-trust = ["sessions"]
+trust = ["sessions", "forge"]
 
 [branches.main]
 require = ["#check-static", "#check-openspec"]
+systems = ["linux-x64"]
 parallel = 2
 batch = true
 flaky = "fail"
 timeout = "20m"
 remote = "origin"
-trust = ["sessions"]
+trust = ["sessions", "forge"]
 
 [branches.main.pull_requests]
 reviews = 0
