@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 21,
+  "branch": "bolt/sluices-action-checks-its-own-merges",
+  "head": "0bd848fdf5fa116a4578fffd448b8a7e1542ecae",
+  "from": {
+    "agent": "chore/sluices-action-runs-the-checks-of-its-own-merges",
+    "worktree": "chore/sluices-action-runs-the-checks-of-its-own-merges",
+    "path": "/Users/chuck/.local/share/flume/places/4209b4dbe91c/chore--sluices-action-runs-the-checks-of-its-own-merges",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-22T21:15:41Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "ed93aa70dbc9af20d6ba1bd84d841a4edf3ad48f",
+    "on": "7ecf4ce8846dea50487da3b53556cc2e524c7bc4",
+    "submissions": [
+      21
+    ]
+  },
+  "result": "passed",
+  "landed_as": "3c1135d7a49cff249a693d01b9495991006b0040",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 459000,
+  "span": "00-869d77c4a9864d0587877141ce3f7ce2-f4fa2078b069587b-01"
+}
