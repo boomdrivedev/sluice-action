@@ -244,6 +244,11 @@ installs these setups:
 - **Refused first:** the action refuses a setup that it cannot install on
   the runner, such as `devenv` on macOS, before it downloads any setup,
   and no checks run.
+- **A setup that fails:** where `sluice job setup` fails, or a setup of
+  its answer cannot be installed, the step fails, and the run's artifact
+  holds two files (below). `why` holds `could not start: ` and the words
+  of the step's error, and `step` holds `setup`. sluice reads the run as
+  one that could not start, and blames nobody for it.
 
 ## The sign action
 
@@ -290,8 +295,8 @@ signed result.
 
 | Artifact | Kept by | Holds |
 |---|---|---|
-| `sluice-run` | The checks action, on a dispatch | The run's report, as `sluice job run` and `sluice job release` left it |
-| `sluice-run-<system>` | The checks action, on a pull request | The same, for a head's run on `<system>` |
+| `sluice-run` | The checks action, on a dispatch | The run's report, as `sluice job run` and `sluice job release` left it. Where the setup failed, `why`, which says why the run could not start, and `step` |
+| `sluice-run-<system>` | The checks action, on a pull request | The same, for a head's run on `<system>`, with `why` and `step` where its setup failed |
 | `sluice-signed` | The sign action, on a dispatch | `bundle.json`, the Sigstore bundle of the claimed run's statement |
 | `sluice-signed-<system>` | The sign action, on a `sluice-pr` run | `bundle.json`, for the head's run on `<system>` |
 
