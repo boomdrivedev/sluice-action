@@ -2,26 +2,41 @@
 // pool-setup). Every refusal comes before the first download, file or
 // process: the event, the inputs, the pin of sluice and the runner's
 // machine, in that order, then what the runner gives the step. Then the run's folder,
-// the token's mask, the pinned sluice and the action's own clone; `sluice
-// job setup` and each setup it answers, none where the pool names none;
-// and `sluice job run` with what they give, on the run's own machine where
-// a runner GitHub hosts it, with the step's signals passed on. Its checkout reaches the job's later steps as the output
-// checkout and SLUICE_CHECKOUT, whatever sluice's exit. The post step
-// releases it, keeps the report and removes the folder, from what this
+// the token's mask, the pinned sluice and the action's own clone; the
+// setup, which is `sluice job setup` and each setup it answers, none where
+// the pool names none; and `sluice job run` with what they give, on the
+// run's own machine where a runner GitHub hosts it, with the step's signals
+// passed on. The setup is one phase with one end: whatever fails in it, an
+// exception too, is printed as the step's error and then handed over in the
+// run's --out folder as its step and its why, so sluice reads the run as
+// one that could not start
+// (a-run-whose-gate-never-started-blames-no-one@37faf01a03a0). A failure
+// before it hands over nothing, and once `sluice job run` starts the folder
+// is sluice's alone. The run's checkout reaches the job's later steps as
+// the output checkout and SLUICE_CHECKOUT, whatever sluice's exit. The post
+// step releases it, keeps the report and removes the folder, from what this
 // step saves to the state as it goes.
 
-import { accept, type Checked, refuse } from "./checked.ts";
+import { accept, type Checked, refuse, thrownWords } from "./checked.ts";
 import { authorization, clone, clonePlan, isCommit, readRepository } from "./clone.ts";
 import { type ChecksEvent, readChecksEvent } from "./event.ts";
-import { checkRunner, makeRunFolder, saveSetup, saveState, stateNames } from "./folder.ts";
+import {
+  checkRunner,
+  handOverSetup,
+  makeRunFolder,
+  type RunFolder,
+  saveSetup,
+  saveState,
+  stateNames,
+} from "./folder.ts";
 import { readChecksInputs } from "./inputs.ts";
 import { installSluice } from "./install.ts";
-import { machineFor } from "./machine.ts";
+import { type Machine, machineFor } from "./machine.ts";
 import { readRelease, releaseFile } from "./release.ts";
 import { installSetups } from "./setup.ts";
 import { ownMachine, readSetupAnswer, runArgs, setupArgs, type Target } from "./sluice.ts";
 import type { Ran, System } from "./system.ts";
-import { programVariables } from "./variables.ts";
+import { programVariables, type SetupEnvironment } from "./variables.ts";
 import { error, fileCommand, masks } from "./workflow.ts";
 
 /** The artifact the post step keeps the run's report as. */
@@ -55,6 +70,37 @@ function targetOf(event: ChecksEvent, system: string | undefined): Target {
   return event.kind === "dispatch"
     ? { kind: "claim", claim: event.claim, branch: event.branch }
     : { kind: "head", head: event.head, branch: event.base, system: system ?? "" };
+}
+
+/**
+ * The setup's phase: asks sluice for the pool's setups, installs each and
+ * saves what they give for the post step. An exception is its failure like
+ * any other, so each one is handed over.
+ */
+async function setUp(
+  system: System,
+  sluice: string,
+  target: Target,
+  machine: Machine,
+  folder: RunFolder,
+): Promise<Checked<SetupEnvironment>> {
+  const env = system.environment();
+  try {
+    const command = setupArgs(target);
+    system.print(`sluice ${command.join(" ")}`);
+    const asked = await system.run(sluice, command, {
+      env: programVariables(env, { bin: folder.bin }),
+      cwd: folder.clone,
+    });
+    const setup = readSetupAnswer(asked);
+    if (!setup.ok) return setup;
+    const plain = programVariables(env);
+    const given = await installSetups(system, setup.value.setup, machine, folder, plain);
+    if (given.ok) await saveSetup(system, given.value);
+    return given;
+  } catch (thrown) {
+    return refuse(thrownWords(thrown));
+  }
 }
 
 /** Runs the checks action's main step, and answers its exit code. */
@@ -116,18 +162,13 @@ export async function checksRun(system: System): Promise<number> {
   );
   if (!cloned.ok) return fail(cloned.words);
 
-  const withSluice = programVariables(env, { bin: folder.bin });
-  const setupCommand = setupArgs(target);
-  system.print(`sluice ${setupCommand.join(" ")}`);
-  const asked = await system.run(sluice.value, setupCommand, {
-    env: withSluice,
-    cwd: folder.clone,
-  });
-  const setup = readSetupAnswer(asked);
-  if (!setup.ok) return fail(setup.words);
-  const given = await installSetups(system, setup.value.setup, machine.value, folder, plain);
-  if (!given.ok) return fail(given.words);
-  await saveSetup(system, given.value);
+  const given = await setUp(system, sluice.value, target, machine.value, folder);
+  if (!given.ok) {
+    // The error first: a hand-over that fails too hides nothing.
+    system.print(error(given.words));
+    await handOverSetup(system, folder, given.words);
+    return 1;
+  }
 
   const runCommand = runArgs(target, folder.out, folder.checkout, own);
   system.print(`sluice ${runCommand.join(" ")}`);

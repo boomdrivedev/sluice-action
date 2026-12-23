@@ -14,6 +14,7 @@ import {
 } from "./setup.fake.ts";
 import type { Ran, RunOptions } from "./system.ts";
 import { FakeSystem, type Program } from "./system.fake.ts";
+import { error } from "./workflow.ts";
 
 const sha = "9a1c0de".padEnd(40, "0");
 const head = "4f2c9e1".padEnd(40, "0");
@@ -408,4 +409,88 @@ test("a stopped step passes its signal to sluice job run, and ends after it", as
 test("sluice's last words are its last three lines of standard error, or of its output", () => {
   assert.equal(lastWords({ code: 3, stdout: "a\n", stderr: "1\n2\n\n3\n4\n" }), "2\n3\n4");
   assert.equal(lastWords({ code: 3, stdout: "a\nb\n", stderr: "" }), "a\nb");
+});
+
+const headOnLinux: Runner = { eventName: "pull_request", env: { INPUT_SYSTEM: "linux-x64" } };
+
+/** Checks that the step failed in its setup with the words, printed them, then handed them over, and ran no checks. */
+async function handsOver(system: FakeSystem, words: string | RegExp): Promise<void> {
+  // The error comes before the hand-over's first file.
+  const print = system.print.bind(system);
+  system.print = (line) => {
+    if (line.startsWith("::error::")) assert.equal(system.modeOf(`${run}/out`), undefined);
+    print(line);
+  };
+  assert.equal(await checksRun(system), 1);
+  const why = system.text(`${run}/out/why`) ?? "";
+  const start = "could not start: ";
+  assert.ok(why.startsWith(start), why);
+  const said = why.slice(start.length);
+  if (typeof words === "string") assert.equal(said, words);
+  else assert.match(said, words);
+  assert.equal(system.printed.at(-1), error(said));
+  assert.equal(system.text(`${run}/out/step`), "setup");
+  assert.deepEqual(await system.listFiles(`${run}/out`), ["step", "why"]);
+  assert.deepEqual(
+    sluiceRuns(system).map((each) => each.args[1]),
+    ["setup"],
+  );
+}
+
+test("a setup that fails hands over its step and the words of the step's error", async () => {
+  const failures: readonly (readonly [Ran, string | RegExp])[] = [
+    [
+      { code: 1, stdout: "", stderr: "main's policy names no pool other on GitHub\n" },
+      "sluice job setup exited 1: main's policy names no pool other on GitHub",
+    ],
+    [{ code: 0, stdout: '{"pool":"github"}\n', stderr: "" }, /^sluice job setup exited 0/],
+    [
+      answer(setups.protoOf("0".repeat(64))),
+      `proto_cli-x86_64-unknown-linux-gnu.tar.xz of proto 0.64.2, as downloaded, has the SHA-256 ${sha256(protoArchive)}, and sluice job setup names ${"0".repeat(64)}, so nothing of it is extracted`,
+    ],
+    [answer(setups.proto, setups.mise), /^the setup mise installs mise 2026\.12\.1/],
+  ];
+  for (const event of [{}, headOnLinux]) {
+    for (const [setup, words] of failures) await handsOver(runner({ ...event, setup }), words);
+  }
+});
+
+test("a setup that stops on an error of the runner hands over the error's words", async () => {
+  const system = runner();
+  // sluice's own archive is extracted by tar too, before the setup.
+  system.programs.set("tar", (args) => {
+    if (args.some((each) => each.includes("proto_cli-"))) {
+      throw new Error("ENOSPC: no space left on device");
+    }
+    return { code: 0, stdout: "", stderr: "" };
+  });
+  await handsOver(system, "sluice-action failed: ENOSPC: no space left on device");
+});
+
+test("a failure outside the setup hands over nothing of the action's", async () => {
+  const unfetched = runner();
+  const git = unfetched.programs.get("git");
+  assert.ok(git);
+  unfetched.programs.set("git", (args, options, fake) =>
+    args.includes("fetch")
+      ? { code: 128, stdout: "", stderr: "fatal: couldn't find remote ref\n" }
+      : git(args, options, fake),
+  );
+  assert.equal(await checksRun(unfetched), 1);
+  assert.match(unfetched.printed.at(-1) ?? "", /^::error::.*128.*couldn't find remote ref/);
+  assert.deepEqual(await unfetched.listFiles(`${run}/out`), []);
+  assert.deepEqual(sluiceRuns(unfetched), []);
+
+  const why = "could not start: the checkout could not be equipped";
+  const unstarted = runner({
+    run: async (args, _options, fake) => {
+      const out = args[args.indexOf("--out") + 1] ?? "";
+      await fake.makeFolder(out, 0o755);
+      await fake.writeFile(`${out}/why`, why, 0o644);
+      return { code: 3, stdout: "", stderr: "the checkout could not be equipped\n" };
+    },
+  });
+  assert.equal(await checksRun(unstarted), 1);
+  assert.deepEqual(await unstarted.listFiles(`${run}/out`), ["why"]);
+  assert.equal(unstarted.text(`${run}/out/why`), why);
 });
