@@ -12,3 +12,8 @@ export function accept<T>(value: T): Checked<T> {
 export function refuse<T>(words: string): Checked<T> {
   return { ok: false, words };
 }
+
+/** The words of an exception that stopped the step, as the step fails with them. */
+export function thrownWords(thrown: unknown): string {
+  return `sluice-action failed: ${thrown instanceof Error ? thrown.message : String(thrown)}`;
+}

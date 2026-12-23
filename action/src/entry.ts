@@ -2,6 +2,7 @@
 // is the step's failure, said as an ::error:: like any other, and the
 // step exits with what the step answered.
 
+import { thrownWords } from "./checked.ts";
 import { NodeSystem } from "./node-system.ts";
 import type { System } from "./system.ts";
 import { error } from "./workflow.ts";
@@ -11,9 +12,7 @@ export async function runStep(step: (system: System) => Promise<number>): Promis
   try {
     process.exitCode = await step(system);
   } catch (thrown) {
-    system.print(
-      error(`sluice-action failed: ${thrown instanceof Error ? thrown.message : String(thrown)}`),
-    );
+    system.print(error(thrownWords(thrown)));
     process.exitCode = 1;
   }
 }
