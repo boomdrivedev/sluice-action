@@ -29,3 +29,8 @@ runs = { ci = "github-actions" }
 credential = "sluice-action-releases"
 assets = []
 draft = true
+
+# timber-action's commit that installs timber v0.24.6, which v1 does not name
+# yet. `timber init actions --force` writes the workflow's step from it.
+[workflow]
+action = "b60f86991120cf1c5fe0c62c4b71c79720ecb2b1"
