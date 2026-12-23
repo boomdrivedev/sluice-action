@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import {
+  handOverSetup,
   layout,
   makeRunFolder,
   readRunState,
@@ -152,4 +153,28 @@ test("a runner with no RUNNER_TEMP or no GITHUB_STATE is refused before any fold
     const made = await makeRunFolder(new ScratchSystem(env));
     assert.equal(made.ok, false);
   }
+});
+
+test("a failed setup is handed over as its step and then its why", async () => {
+  const written: string[] = [];
+  class RecordingSystem extends ScratchSystem {
+    override async writeFile(path: string, data: string | Uint8Array, mode: number) {
+      written.push(path);
+      await super.writeFile(path, data, mode);
+    }
+  }
+  const state = join(scratch, "state-4");
+  const system = new RecordingSystem({ RUNNER_TEMP: scratch, GITHUB_STATE: state });
+  const made = await makeRunFolder(system);
+  assert.ok(made.ok);
+  const { out } = made.value;
+  await handOverSetup(system, made.value, "sluice job setup exited 1: no pool other\non GitHub");
+  assert.deepEqual(written, [join(out, "step"), join(out, "why")]);
+  assert.equal(await readFile(join(out, "step"), "utf8"), "setup");
+  assert.equal(
+    await readFile(join(out, "why"), "utf8"),
+    "could not start: sluice job setup exited 1: no pool other\non GitHub",
+  );
+  assert.equal((await stat(out)).mode & 0o777, 0o700);
+  for (const path of written) assert.equal((await stat(path)).mode & 0o777, 0o600, path);
 });
