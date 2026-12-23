@@ -268,6 +268,19 @@ test("a run that kept nothing is still released, keeps no artifact, and says so"
   );
 });
 
+test("a failed setup's step and why are kept as sluice-run", async () => {
+  const system = runner({
+    state: { STATE_path: "", STATE_proto_home: "" },
+    report: false,
+    checkout: false,
+  });
+  system.place(`${run}/out/step`, "setup", 0o600);
+  system.place(`${run}/out/why`, "could not start: sluice job setup exited 1", 0o600);
+  assert.equal(await checksPost(system), 0);
+  assert.equal((created(system) as { name: string }).name, "sluice-run");
+  assert.deepEqual(kept(system), ["step", "why"]);
+});
+
 test("a refused upload fails naming sluice-run and 403, and the run's folder no longer exists", async () => {
   const system = runner({ create: 403 });
   assert.equal(await checksPost(system), 1);
