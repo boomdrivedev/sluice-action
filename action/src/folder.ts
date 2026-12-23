@@ -44,7 +44,7 @@ export interface RunFolder {
   readonly nix: string;
   /** The repository, sluice's working folder. */
   readonly clone: string;
-  /** `sluice job run --out`, the report. */
+  /** `sluice job run --out`, the report, or a failed setup's `step` and `why`. */
   readonly out: string;
   /** `sluice job run --checkout`, the file that names the checkout. */
   readonly checkout: string;
@@ -95,6 +95,22 @@ export async function makeRunFolder(system: System): Promise<Checked<RunFolder>>
   const root = await system.makeUniqueFolder(env.RUNNER_TEMP ?? "", prefix);
   await saveState(system, stateNames.folder, root);
   return accept(layout(root));
+}
+
+/**
+ * Hands over a setup that failed with these words, in the run's --out
+ * folder and in the form `sluice job run` writes, so sluice reads the run
+ * as one that could not start. `why` goes last, since sluice reads the
+ * folder by it: a hand-over cut short reads as lost.
+ */
+export async function handOverSetup(
+  system: System,
+  folder: RunFolder,
+  words: string,
+): Promise<void> {
+  await system.makeFolder(folder.out, 0o700);
+  await system.writeFile(join(folder.out, "step"), "setup", 0o600);
+  await system.writeFile(join(folder.out, "why"), `could not start: ${words}`, 0o600);
 }
 
 /** What the main step saved for the post step. */
