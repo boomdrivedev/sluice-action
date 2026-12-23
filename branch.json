@@ -1,0 +1,24 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/sluices-action-installs-a-sluice-that-published-itself",
+  "log": "sluice/log@1",
+  "base": "9b7c793f4a8696a2a38213dbfad50b10cc02ef2d",
+  "verified": true,
+  "covered_by": {
+    "at": "9b7c793f4a8696a2a38213dbfad50b10cc02ef2d",
+    "result": "passed",
+    "ran": 3,
+    "replayed": 6
+  },
+  "window": 2,
+  "next_place": 3,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "9b7c793f4a8696a2a38213dbfad50b10cc02ef2d",
+  "made_from": "main",
+  "kept": "2026-12-23T23:11:55Z"
+}

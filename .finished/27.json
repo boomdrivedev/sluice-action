@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 27,
+  "branch": "bolt/sluices-action-installs-a-sluice-that-published-itself",
+  "head": "02c0acd3eb86d4b4efc63b0658a12a5d8b42ee81",
+  "from": {
+    "agent": "chore/sluices-action-takes-sluices-newest-version",
+    "worktree": "chore/sluices-action-takes-sluices-newest-version",
+    "path": "/Users/chuck/.local/share/flume/places/4209b4dbe91c/chore--sluices-action-takes-sluices-newest-version",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-23T22:58:32Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "7cec612274d565a1727fc90d34394c913e86e3fe",
+    "on": "748fea68f0d4bc79c469a5abd5594f1b5d1e03e5",
+    "submissions": [
+      27
+    ]
+  },
+  "result": "passed",
+  "landed_as": "9b7c793f4a8696a2a38213dbfad50b10cc02ef2d",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 789000,
+  "span": "00-ecf1c70c02a1f554280f03f683ecb1e4-c97c9bb3849c7b7f-01"
+}
