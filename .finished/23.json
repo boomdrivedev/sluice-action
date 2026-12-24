@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 23,
+  "branch": "main",
+  "head": "8289dea29070fbfb8cc79c797671f15b06061893",
+  "from": {
+    "agent": "fix/main--publish-tries-the-action-that-installs-timber-0-24-6",
+    "worktree": "pull/16",
+    "head": "fix/main--publish-tries-the-action-that-installs-timber-0-24-6"
+  },
+  "submitted": "2026-12-23T02:17:47Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "1c287459b8f33a05886dcea6146a9c0a9665cc67",
+    "on": "75ad983b6053307a66c6f4965dac5535f4dc4da4",
+    "submissions": [
+      23
+    ]
+  },
+  "result": "passed",
+  "landed_as": "791102b13d403bb29f6a2e2cca6818b5f44614a7",
+  "subject": "fix/main--publish-tries-the-action-that-installs-timber-0-24-6",
+  "under_test_ms": 152000,
+  "span": "00-3d60fea3c073b3b43b8d55232f1b1b76-c586900aa76721b1-01"
+}

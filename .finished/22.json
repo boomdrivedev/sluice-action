@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 22,
+  "branch": "main",
+  "head": "3c1135d7a49cff249a693d01b9495991006b0040",
+  "from": {
+    "agent": "bolt/sluices-action-checks-its-own-merges",
+    "worktree": "pull/15",
+    "head": "bolt/sluices-action-checks-its-own-merges"
+  },
+  "submitted": "2026-12-22T21:39:25Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "7fd6cd9d8b6e300cbe1ea9f22ed05115f15b532d",
+    "on": "7ecf4ce8846dea50487da3b53556cc2e524c7bc4",
+    "submissions": [
+      22
+    ]
+  },
+  "result": "passed",
+  "landed_as": "75ad983b6053307a66c6f4965dac5535f4dc4da4",
+  "subject": "bolt/sluices-action-checks-its-own-merges",
+  "under_test_ms": 605000,
+  "span": "00-1dedeae3f209e7299c49ad54406f5e5c-90bfa9485090ad87-01"
+}

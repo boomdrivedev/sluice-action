@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 8,
+  "branch": "main",
+  "head": "2c9995a967628dfe5e680bd16124e05593697a34",
+  "from": {
+    "agent": "bolt/sluice-actions-release-is-a-draft-with-its-notes",
+    "worktree": "pull/5",
+    "head": "bolt/sluice-actions-release-is-a-draft-with-its-notes"
+  },
+  "submitted": "2026-12-18T03:56:45Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "8c181f43aee22a1329321499311e9ff23a1f5fd4",
+    "on": "ae218a1a1987d3c624a27e5053c9cc7a3e5c6050",
+    "submissions": [
+      8
+    ]
+  },
+  "result": "passed",
+  "landed_as": "1d8f0b597d684172bf3a7cf15592889d1210b481",
+  "subject": "bolt/sluice-actions-release-is-a-draft-with-its-notes",
+  "under_test_ms": 20000,
+  "span": "00-3f219e93542e1d51c37576120ec45144-a0af33bdf5f10007-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 4,
+  "branch": "main",
+  "head": "caa01d18763fbddd144b1fdab306c2ba7971c321",
+  "from": {
+    "agent": "bolt/sluice-actions-words-propose-only-guiding-claims",
+    "worktree": "pull/2",
+    "head": "bolt/sluice-actions-words-propose-only-guiding-claims"
+  },
+  "submitted": "2026-12-16T22:01:07Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "da2dc3c15ea03b4e92a19b95b8c852dced2f083a",
+    "on": "852b930cd92be26cc5a6a5d6bea77ec0f9bcbe82",
+    "submissions": [
+      4
+    ]
+  },
+  "result": "passed",
+  "landed_as": "2c563f47f00d7a7f4f3739b92ac2bcf679b6fb7b",
+  "subject": "bolt/sluice-actions-words-propose-only-guiding-claims",
+  "under_test_ms": 21000,
+  "span": "00-b9e6c46cdf661be199fd45763628f76e-0543966a1736c900-01"
+}

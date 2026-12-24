@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 26,
+  "branch": "main",
+  "head": "6791c2e24fac029cd6db5ffb4abe26324ab1f382",
+  "from": {
+    "agent": "bolt/sluices-action-says-why-a-run-could-not-start",
+    "worktree": "pull/18",
+    "head": "bolt/sluices-action-says-why-a-run-could-not-start"
+  },
+  "submitted": "2026-12-23T22:39:10Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "dd922d060c5b412cd80bbb81554d0eaa5df55985",
+    "on": "0be5bca687c1fd7ad7b6969a7e88ccb72ade3d35",
+    "submissions": [
+      26
+    ]
+  },
+  "result": "passed",
+  "landed_as": "6c8bd709ecffb97c0bae203f7cceafb79309f816",
+  "subject": "bolt/sluices-action-says-why-a-run-could-not-start",
+  "under_test_ms": 160000,
+  "span": "00-693dbf844a7cb76f44ea03ed5a9f654f-789b8a9a952dc473-01"
+}

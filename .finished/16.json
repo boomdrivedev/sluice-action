@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 16,
+  "branch": "main",
+  "head": "935b9abcf5d734174f387141e18a7d87040677f2",
+  "from": {
+    "agent": "bolt/sluice-action-installs-the-setups-its-pool-names",
+    "worktree": "pull/12",
+    "head": "bolt/sluice-action-installs-the-setups-its-pool-names"
+  },
+  "submitted": "2026-12-22T05:33:08Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "7fb8e0e5d788892ad94702fa00fc961c2c3b0a38",
+    "on": "fa497be8312258ccab596b14cdbd8350fd3d7836",
+    "submissions": [
+      16
+    ]
+  },
+  "result": "passed",
+  "landed_as": "75d2ebbfb17e05ddce3367d74c13dc93c9114bbe",
+  "subject": "bolt/sluice-action-installs-the-setups-its-pool-names",
+  "under_test_ms": 203000,
+  "span": "00-ff9d9389c06f869affaaff9c57974124-0def0b2af9199435-01"
+}

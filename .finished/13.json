@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 13,
+  "branch": "main",
+  "head": "e760f682db2876adfff251937887827c6e0d5e39",
+  "from": {
+    "agent": "fix/main--a-heads-base-and-fork-come-from-githubs-own-data",
+    "worktree": "pull/10",
+    "head": "fix/main--a-heads-base-and-fork-come-from-githubs-own-data"
+  },
+  "submitted": "2026-12-21T12:53:59Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "c6a0f992e6a45cfb7f0ea0be3ad60bd7220fee39",
+    "on": "820f356cd49def6b8e85d8426b790a8661cf848c",
+    "submissions": [
+      13
+    ]
+  },
+  "result": "passed",
+  "landed_as": "e2f2ae98edd64a9f4e2d82dd90701ed39ecbbd45",
+  "subject": "fix/main--a-heads-base-and-fork-come-from-githubs-own-data",
+  "under_test_ms": 62000,
+  "span": "00-47e7a0683c4c74b1aff911d6c251ba9a-29bd3e9cbedb3cac-01"
+}

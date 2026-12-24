@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 18,
+  "branch": "main",
+  "head": "4d38498889109f27c6e02db67509aaf1ee33656a",
+  "from": {
+    "agent": "bolt/sluice-actions-tree-holds-no-dead-tooling",
+    "worktree": "pull/13",
+    "head": "bolt/sluice-actions-tree-holds-no-dead-tooling"
+  },
+  "submitted": "2026-12-22T08:53:38Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "d24467fc08e18bae155256e615c080db17402ea2",
+    "on": "75d2ebbfb17e05ddce3367d74c13dc93c9114bbe",
+    "submissions": [
+      18
+    ]
+  },
+  "result": "passed",
+  "landed_as": "748fea68f0d4bc79c469a5abd5594f1b5d1e03e5",
+  "subject": "bolt/sluice-actions-tree-holds-no-dead-tooling",
+  "under_test_ms": 47000,
+  "span": "00-0afcf15085b158f7302a4fd2e5d605ba-ca8a928c8c1eceeb-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 2,
+  "branch": "main",
+  "head": "efe656be9d8c48059d318fca63f347079f22345a",
+  "from": {
+    "agent": "bolt/sluice-action-runs-and-signs-a-pools-run",
+    "worktree": "pull/1",
+    "head": "bolt/sluice-action-runs-and-signs-a-pools-run"
+  },
+  "submitted": "2026-12-16T20:42:18Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "fdbf2e138a1a2a518d4f5e0f8ea38f1446bed31c",
+    "on": "ccda5c95739942510bc2dfbbce0b51f52f3f7d3f",
+    "submissions": [
+      2
+    ]
+  },
+  "result": "passed",
+  "landed_as": "852b930cd92be26cc5a6a5d6bea77ec0f9bcbe82",
+  "subject": "bolt/sluice-action-runs-and-signs-a-pools-run",
+  "under_test_ms": 21000,
+  "span": "00-319ce7b02fb1d08bda9d5096001a31ba-de6c2eb45dbd5599-01"
+}
