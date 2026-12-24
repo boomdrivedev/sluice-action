@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/sluices-action-says-why-a-run-could-not-start",
+  "log": "sluice/log@1",
+  "base": "6791c2e24fac029cd6db5ffb4abe26324ab1f382",
+  "verified": true,
+  "covered_by": {
+    "at": "6791c2e24fac029cd6db5ffb4abe26324ab1f382",
+    "result": "passed",
+    "ran": 0,
+    "replayed": 0
+  },
+  "window": 2,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "ff54019730dd69f547d2e74c9b384a7a5dbaf6b1",
+  "made_from": "main",
+  "kept": "2026-12-24T12:17:28Z",
+  "pool_starts": {
+    "forge": [
+      5
+    ]
+  }
+}

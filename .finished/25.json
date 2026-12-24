@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 25,
+  "branch": "bolt/sluices-action-says-why-a-run-could-not-start",
+  "head": "3afe253ea627f5b70a169abf0950eb11ca267f37",
+  "from": {
+    "agent": "change/the-action-hands-over-why-a-setup-failed",
+    "worktree": "change/the-action-hands-over-why-a-setup-failed",
+    "path": "/Users/chuck/.local/share/flume/places/4209b4dbe91c/change--the-action-hands-over-why-a-setup-failed",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-23T21:03:21Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "d08f268e5ee93f74b47b44e31f84e58b15003ea7",
+    "on": "0be5bca687c1fd7ad7b6969a7e88ccb72ade3d35",
+    "submissions": [
+      25
+    ]
+  },
+  "result": "passed",
+  "landed_as": "6791c2e24fac029cd6db5ffb4abe26324ab1f382",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 143000,
+  "span": "00-46ba2d75b0abb1d2266385c52df76604-6d57987ec2751062-01"
+}
