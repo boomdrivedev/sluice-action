@@ -1,8 +1,8 @@
 {
-  "sluice": "sluice-aa6d00d",
+  "sluice": "sluice-03e7f72",
   "assets": {
-    "sluice-x86_64-linux.tar.gz": "64aea8912986937557a7f98b23fcfedf43048c7bbf9f993a8774e47ce2c99169",
-    "sluice-aarch64-linux.tar.gz": "efc14629acd762bda1979c7f4ff5e65aa4639b5ef7dd9e5db1bfe7949ef65903",
-    "sluice-aarch64-darwin.tar.gz": "6df73395dcc1ff63340cac08388bc876c90f49f994bfdc972f8677d054440dd3"
+    "sluice-x86_64-linux.tar.gz": "0df6fba1b61cfe910b582698373cc0c610b9532eb0b6ead0106f478485118976",
+    "sluice-aarch64-linux.tar.gz": "b3c5f832efe219014e9cb6308ab2f2fd1d039236a5809376eb471d3510352c1b",
+    "sluice-aarch64-darwin.tar.gz": "8ff872df911caf0b6df712bc970dc6b65afa7c78c19d095a11e1d1a24c7bba93"
   }
 }
