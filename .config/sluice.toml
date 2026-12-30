@@ -29,13 +29,15 @@ setup = ["devenv", "proto"]
 
 # A key names a check as a branch requires it, a tag or a task. Every check of
 # a merge runs in the pool alone, so each merge proves the action.
+# Since 30 December 2026 they run on the hosts, until GitHub's jobs run the newer
+# Sluice. Then they go back to the pool.
 [place]
-"#check-static" = ["forge"]
-"#check-openspec" = ["forge"]
+"#check-static" = ["hosts"]
+"#check-openspec" = ["hosts"]
 
 [branches."bolt/*"]
 require = ["#check-static", "#check-openspec"]
-systems = ["linux-x64"]
+systems = ["macos-arm64"]
 parallel = 2
 batch = false
 flaky = "fail"
@@ -45,7 +47,7 @@ trust = ["sessions", "forge"]
 
 [branches.main]
 require = ["#check-static", "#check-openspec"]
-systems = ["linux-x64"]
+systems = ["macos-arm64"]
 parallel = 2
 batch = true
 flaky = "fail"
