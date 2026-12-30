@@ -2,4 +2,5 @@
 .devenv.flake.nix
 devenv.local.nix
 .moon/cache/
+/.structure/
 node_modules/

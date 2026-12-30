@@ -21,6 +21,7 @@ tasks:
       - '!/**/.devenv.flake.nix'
       - '!/**/devenv.local.nix'
       - '!/**/.moon/cache/**'
+      - '!/.structure/**'
       - '!/**/.DS_Store'
       - '!/**/node_modules/**'
     tags: [check-fast, check-static]
@@ -34,6 +35,14 @@ tasks:
     command: 'actionlint'
     inputs: ['/.github/workflows/**/*', '/devenv.nix', '/devenv.lock']
     tags: [check-fast, check-static]
+    options: {runFromWorkspaceRoot: true}
+  # The drawing in structure/: its references, its warnings and its format, by
+  # the program that boomdrive's devenv import gives. devenv.lock names the
+  # version of the shared part.
+  lint-structure:
+    script: 'check-structure'
+    inputs: ['/structure/**/*', '/devenv.nix', '/devenv.lock']
+    tags: [check-static]
     options: {runFromWorkspaceRoot: true}
   # The specs and each open change, by the program that plugin-openspec gives
   # (the-open-changes-check-is-one-plugins-check-that-sluice-runs). devenv's
