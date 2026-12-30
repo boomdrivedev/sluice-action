@@ -1,6 +1,11 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
+  # Gives check-structure and likec4, and the shared part of the drawing. The
+  # input keeps this name: under another one the shared part is not taken.
+  boomdrive:
+    url: github:boomdrivedev/boomdrive/a7a71341e9fd111e46bd37d0d86bc07398d6d4e2
+    flake: false
   # Gives check-openspec, which root:openspec runs.
   plugin-openspec:
     url: github:boomdrivedev/plugin-openspec/v0.1.0

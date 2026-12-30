@@ -15,6 +15,11 @@ timber, timber-action, weir and boom. Before designing or fixing a
 behavior here, look at how sluice and the related tools do the same
 thing, in their code and their claims, and reconcile rather than diverge.
 
+## Structure
+
+The drawing of what runs here and what it keeps, in C4, is `structure/sluice-action.c4`; the shared part comes from boomdrive, at the commit `devenv.yaml` pins.
+A box or an arrow changes in the commit that changes its code, and `root:lint-structure` checks the drawing.
+
 ## Specs
 
 A fix or a chore that changes what a spec in `openspec/specs/` states

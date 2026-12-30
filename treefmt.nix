@@ -17,9 +17,13 @@
       ".gitignore"
       # Empty markers that keep OpenSpec's directories in the tree.
       "*.gitkeep"
+      # The drawing of the structure: root:lint-structure checks its format with
+      # LikeC4's own formatter.
+      "*.c4"
       # Caches.
       ".devenv/**"
       ".moon/cache/**"
+      ".structure/**"
       # npm's own layout, which npm writes and rewrites.
       "action/package-lock.json"
       # The snapshots `node --test` writes beside each test, in its own

@@ -1,0 +1,73 @@
+// Inside the Sluice action. A box names the paths of its code. The two actions are
+// entries of one package: each names the files that it alone runs, and the rest of
+// action/src/ serves both.
+model {
+  extend boomdrive.sluice-action {
+    checks = container 'Checks action' {
+      description 'Runs a claimed run or a pull request'
+      metadata {
+        paths [
+          'action.yml',
+          'action/src/main.ts',
+          'action/src/checks-run.ts',
+          'action/src/post.ts',
+          'action/src/checks-post.ts',
+          'action/src/setup.ts'
+        ]
+      }
+    }
+    sign = container 'Sign action' {
+      description 'Signs a run, runs none of its code'
+      metadata {
+        paths [
+          'sign/action.yml',
+          'action/src/sign-main.ts',
+          'action/src/sign-run.ts',
+          'action/src/sign-post.ts',
+          'action/src/sigstore.ts',
+          'action/src/pulls.ts'
+        ]
+      }
+    }
+    artifacts = store 'Reports and signatures' {
+      description 'Artifacts of the workflow run'
+      metadata {
+        paths ['action/src/artifact.ts', 'action/src/zip.ts']
+      }
+    }
+    pin = container 'pin.ts' {
+      description 'Moves the pin to another Sluice'
+      metadata {
+        paths ['action/scripts/pin.ts', 'action/scripts/pin-rules.ts']
+      }
+    }
+    release = store 'The pin' {
+      description 'One Sluice and its digests'
+      metadata {
+        paths ['action/release.json']
+      }
+    }
+    checks -[calls]-> release 'reads'
+    checks -[calls]-> artifacts 'keeps its report in'
+    checks -[calls]-> boomdrive.sluice 'runs the checks with'
+    checks -[calls]-> github 'clones, downloads Sluice from'
+    sign -[calls]-> release 'reads'
+    sign -[calls]-> artifacts 'reads reports, keeps signatures in'
+    sign -[calls]-> boomdrive.sluice 'asks what to sign'
+    sign -[calls]-> github 'clones, signs private runs with'
+    sign -[calls]-> sigstore 'signs public runs with'
+    artifacts -[calls]-> github 'are kept by'
+    pin -[calls]-> release 'writes'
+    pin -[calls]-> github 'downloads Sluice from'
+  }
+  // From what has no code.
+  you -[calls]-> boomdrive.sluice-action.pin 'runs'
+}
+
+views {
+  view sluice-action of boomdrive.sluice-action {
+    title 'Inside the Sluice action'
+    include *, -> boomdrive.sluice-action ->
+    autoLayout LeftRight 90 50
+  }
+}
