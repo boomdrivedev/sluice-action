@@ -1,17 +1,32 @@
 // Inside the Sluice action. A box names the paths of its code. The two actions are
-// entries of one package, so both name its source folder.
+// entries of one package: each names the files that it alone runs, and the rest of
+// action/src/ serves both.
 model {
   extend boomdrive.sluice-action {
     checks = container 'Checks action' {
       description 'Runs a claimed run or a pull request'
       metadata {
-        paths ['action.yml', 'action/src/**']
+        paths [
+          'action.yml',
+          'action/src/main.ts',
+          'action/src/checks-run.ts',
+          'action/src/post.ts',
+          'action/src/checks-post.ts',
+          'action/src/setup.ts'
+        ]
       }
     }
     sign = container 'Sign action' {
       description 'Signs a run, runs none of its code'
       metadata {
-        paths ['sign/action.yml', 'action/src/**']
+        paths [
+          'sign/action.yml',
+          'action/src/sign-main.ts',
+          'action/src/sign-run.ts',
+          'action/src/sign-post.ts',
+          'action/src/sigstore.ts',
+          'action/src/pulls.ts'
+        ]
       }
     }
     artifacts = store 'Reports and signatures' {
@@ -39,8 +54,8 @@ model {
     sign -[calls]-> release 'reads'
     sign -[calls]-> artifacts 'reads reports, keeps signatures in'
     sign -[calls]-> boomdrive.sluice 'asks what to sign'
-    sign -[calls]-> github 'clones, signs private repositories with'
-    sign -[calls]-> sigstore 'signs public repositories with'
+    sign -[calls]-> github 'clones, signs private runs with'
+    sign -[calls]-> sigstore 'signs public runs with'
     artifacts -[calls]-> github 'are kept by'
     pin -[calls]-> release 'writes'
     pin -[calls]-> github 'downloads Sluice from'
